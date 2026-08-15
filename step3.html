@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Step 3 — ScoreMore</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner" style="justify-content: flex-start;">
+    <a href="index.html" style="text-decoration: none;">
+      <div class="logo">Score<span>More</span><div class="tagline">ScoreMore - LoseLess</div></div>
+    </a>
+  </div>
+</nav>
+
+<section class="section" style="padding-top: 48px; padding-bottom: 60px;">
+  <div class="form-card" style="max-width: 680px;">
+    <a href="javascript:history.back()" class="back-link">&larr; Back</a>
+
+    <div class="step-tracker">
+      <div class="step-tracker-item done" data-step="1">
+        <div class="step-tracker-line"></div>
+        <div class="step-tracker-circle">&#10003;</div>
+        <div class="step-tracker-label">Family</div>
+      </div>
+      <div class="step-tracker-item done" data-step="2">
+        <div class="step-tracker-line"></div>
+        <div class="step-tracker-circle">&#10003;</div>
+        <div class="step-tracker-label">Emails</div>
+      </div>
+      <div class="step-tracker-item active" data-step="3">
+        <div class="step-tracker-line"></div>
+        <div class="step-tracker-circle">3</div>
+        <div class="step-tracker-label">Share</div>
+      </div>
+      <div class="step-tracker-item" data-step="4">
+        <div class="step-tracker-line"></div>
+        <div class="step-tracker-circle">4</div>
+        <div class="step-tracker-label">Complete</div>
+      </div>
+    </div>
+
+    <div class="donate-eyebrow">Step 3 of 4</div>
+    <h2 class="section-title" style="font-size: 28px; margin-bottom: 6px;" id="pageTitle">Share Your Link</h2>
+    <p class="section-sub" style="margin-bottom: 8px;">Every time you tap "Share," we'll copy your personal link and a ready-to-send message to your clipboard. Paste it into a text, then send it. You need to send <b style="color: var(--ink);">20 texts</b> to move on.</p>
+
+    <div class="field-label">Your fundraising link</div>
+    <div class="link-box">
+      <span id="linkText">scoremore.com/tesoro-volleyball/jake-alvarez</span>
+    </div>
+
+    <div class="field-label">Your message</div>
+    <div class="family-row" id="messagePreview" style="font-size: 14px; color: var(--ink); line-height: 1.6;"></div>
+
+    <div style="text-align: center; margin-top: 26px;">
+      <button class="btn btn-team-red" id="shareBtn" style="max-width: 280px;">Share</button>
+      <div style="margin-top: 16px; font-family: var(--mono); font-size: 15px; font-weight: 700;" id="countText">0 / 20 texts sent</div>
+      <div class="progress-track" style="margin-top: 10px; max-width: 420px; margin-left: auto; margin-right: auto; background: var(--line);">
+        <div class="progress-fill" id="shareProgressFill" style="width: 0%; background: var(--team-secondary);"></div>
+      </div>
+    </div>
+
+    <button class="btn btn-team-red" id="nextBtn" style="margin-top: 26px; opacity: 0.5; cursor: not-allowed;" disabled>Continue to Step 4</button>
+    <div class="form-note">This is a working demo — the counter tracks how many times you tap Share, not real texts sent.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-contact">
+    <span>ScoreMore</span>
+    <a href="mailto:maxdraper21@gmail.com">maxdraper21@gmail.com</a>
+    <a href="tel:19492881245">949-288-1245</a>
+    <span>Rancho Santa Margarita, CA</span>
+  </div>
+  ScoreMore - LoseLess
+</footer>
+
+<script src="branding.js"></script>
+<script>
+  var SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbw5yyVcUzHe_iqu5ZrejsvZhxZhG5WNion6SE-1cjXsD_k9UUqu-wk_HUO1FR4mjK5Oew/exec';
+  var params = new URLSearchParams(window.location.search);
+  var first = params.get('first') || '';
+  var last = params.get('last') || '';
+  var teamKey = params.get('team') || '';
+  var teamInfo = { name: 'your team', slug: teamKey || 'team', emoji: '🏆' };
+  scoremoreLoadBranding(teamKey, SHEETS_WEBHOOK_URL);
+
+  if (SHEETS_WEBHOOK_URL && teamKey) {
+    fetch(SHEETS_WEBHOOK_URL + '?type=teams')
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        var match = (data.teams || []).find(function (t) { return t.key === teamKey; });
+        if (match) {
+          teamInfo.name = match.name;
+          updateShareText();
+        }
+      })
+      .catch(function () { /* keep fallback */ });
+  }
+
+  if (first) {
+    document.getElementById('pageTitle').textContent = 'Share Your Link, ' + first + '!';
+  }
+
+  var link = '';
+  var message = '';
+
+  function updateShareText() {
+    var slug = (first && last) ? (first + '-' + last).toLowerCase().replace(/[^a-z0-9-]/g, '') : 'your-name';
+    link = 'scoremore.com/' + teamInfo.slug + '/' + slug;
+    document.getElementById('linkText').textContent = link;
+
+    message = "Hey! " + (first ? "I'm " + first + " and " : "") + "I'm fundraising for " + teamInfo.name + " this season. Every donation helps our team cover gear, travel, and equipment costs — no amount is too small. You can support me here: " + link + " Thank you so much! " + teamInfo.emoji;
+    document.getElementById('messagePreview').textContent = message;
+  }
+  updateShareText();
+
+  var GOAL = 20;
+  var sentCount = 0;
+
+  function updateProgress() {
+    document.getElementById('countText').textContent = sentCount + ' / ' + GOAL + ' texts sent';
+    document.getElementById('shareProgressFill').style.width = Math.min(100, (sentCount / GOAL) * 100) + '%';
+    var nextBtn = document.getElementById('nextBtn');
+    if (sentCount >= GOAL) {
+      nextBtn.disabled = false;
+      nextBtn.style.opacity = '1';
+      nextBtn.style.cursor = 'pointer';
+    } else {
+      nextBtn.disabled = true;
+      nextBtn.style.opacity = '0.5';
+      nextBtn.style.cursor = 'not-allowed';
+    }
+  }
+
+  document.getElementById('shareBtn').addEventListener('click', function () {
+    var btn = this;
+    function afterCopy() {
+      if (sentCount < GOAL) {
+        sentCount++;
+        updateProgress();
+      }
+      var original = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(function () { btn.textContent = original; }, 900);
+    }
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(message).then(afterCopy).catch(afterCopy);
+    } else {
+      afterCopy();
+    }
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', function () {
+    if (this.disabled) return;
+    var qs = new URLSearchParams(window.location.search);
+    window.location.href = 'step4.html?' + qs.toString();
+  });
+
+  updateProgress();
+</script>
+
+</body>
+</html>

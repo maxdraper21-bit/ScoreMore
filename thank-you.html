@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thank You — ScoreMore</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner" style="justify-content: flex-start;">
+    <a href="index.html" style="text-decoration: none;">
+      <div class="logo">Score<span>More</span><div class="tagline">ScoreMore - LoseLess</div></div>
+    </a>
+  </div>
+</nav>
+
+<section class="section" style="padding-top: 64px; padding-bottom: 64px;">
+  <div class="form-card" style="max-width: 560px; text-align: center;">
+    <div style="font-size: 46px; margin-bottom: 6px;">🎉</div>
+    <div class="donate-eyebrow" style="justify-content: center;">Donation Complete</div>
+    <h2 class="section-title" style="font-size: 28px; margin-bottom: 10px;" id="thankTitle">Thank you!</h2>
+    <p class="section-sub" style="margin: 0 auto 28px; text-align: center;" id="thankSub">Your donation was received.</p>
+
+    <div class="field-label" style="text-align: center;">You donated</div>
+    <div id="amountText" style="font-family: var(--mono); font-size: 44px; font-weight: 700; color: var(--team-secondary); margin: 4px 0 24px;">$0</div>
+
+    <p style="font-size: 13px; color: var(--ink-soft); margin-top: 22px;">A receipt has been sent to your email. Thank you for supporting the team!</p>
+
+    <a href="#" id="backToPlayerLink" class="btn btn-team-red" style="display: block; margin-top: 22px;">Back to Player Page</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-contact">
+    <span>ScoreMore</span>
+    <a href="mailto:maxdraper21@gmail.com">maxdraper21@gmail.com</a>
+    <a href="tel:19492881245">949-288-1245</a>
+    <span>Rancho Santa Margarita, CA</span>
+  </div>
+  ScoreMore - LoseLess
+</footer>
+
+<script src="branding.js"></script>
+<script>
+  var params = new URLSearchParams(window.location.search);
+  var player = params.get('player');
+  var team = params.get('team') || '';
+  var amt = params.get('amt');
+
+  var SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbw5yyVcUzHe_iqu5ZrejsvZhxZhG5WNion6SE-1cjXsD_k9UUqu-wk_HUO1FR4mjK5Oew/exec';
+  scoremoreLoadBranding(team, SHEETS_WEBHOOK_URL);
+
+  var TEAM_NAMES = {};
+  var TEAM_PAGES = {};
+
+  if (player) {
+    document.getElementById('thankTitle').textContent = 'Thank you for supporting ' + player + '!';
+  }
+  document.getElementById('thankSub').textContent = 'Your donation to ' + (TEAM_NAMES[team] || 'the team') + ' was received.';
+
+  if (SHEETS_WEBHOOK_URL && team) {
+    fetch(SHEETS_WEBHOOK_URL + '?type=teams')
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        var match = (data.teams || []).find(function (t) { return t.key === team; });
+        if (match) {
+          document.getElementById('thankSub').textContent = 'Your donation to ' + match.name + ' was received.';
+        }
+      })
+      .catch(function () { /* keep fallback */ });
+  }
+
+  if (amt) {
+    var n = Number(amt);
+    document.getElementById('amountText').textContent = '$' + n.toLocaleString('en-US', { minimumFractionDigits: (n % 1 !== 0) ? 2 : 0 });
+  } else {
+    document.getElementById('amountText').textContent = 'Donation received';
+  }
+
+  document.getElementById('backToPlayerLink').href = TEAM_PAGES[team] || 'index.html';
+</script>
+
+</body>
+</html>

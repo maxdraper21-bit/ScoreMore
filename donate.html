@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donate — ScoreMore</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner" style="justify-content: flex-start;">
+    <a href="index.html" style="text-decoration: none;">
+      <div class="logo">Score<span>More</span><div class="tagline">ScoreMore - LoseLess</div></div>
+    </a>
+  </div>
+</nav>
+
+<section class="section" style="padding-top: 56px;">
+  <div class="form-card">
+    <a href="javascript:history.back()" class="back-link">&larr; Back</a>
+    <img id="donateTeamLogo" class="side-logo" style="display: none; margin-bottom: 14px;" alt="Team logo">
+    <div class="donate-eyebrow">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+      Secure Donation
+    </div>
+    <h2 class="section-title" style="font-size: 26px; margin-bottom: 6px;" id="donateTitle">Complete Your Donation</h2>
+    <p class="section-sub" style="margin-bottom: 8px;" id="donateSub">Supporting your team's fundraiser.</p>
+
+    <div class="field-label">Choose an amount</div>
+    <div class="amount-grid" id="amountGrid">
+      <div class="amount-chip" data-amt="50">$50</div>
+      <div class="amount-chip active" data-amt="100">$100</div>
+      <div class="amount-chip" data-amt="150">$150</div>
+      <div class="amount-chip" data-amt="250">$250</div>
+      <div class="amount-chip" data-amt="500">$500</div>
+      <div class="amount-chip" data-amt="750">$750</div>
+      <div class="amount-chip" data-amt="1000">$1,000</div>
+      <div class="amount-chip" data-amt="2500">$2,500</div>
+    </div>
+    <div class="custom-amount-wrap">
+      <span class="prefix">$</span>
+      <input type="number" id="customAmount" min="1.00" step="1" placeholder="Enter Custom Amount">
+    </div>
+    <div class="amount-error" id="amountError">Please enter an amount of $1.00 or more.</div>
+
+    <div class="field-label">Your information</div>
+    <div class="name-row">
+      <div class="field" style="margin-bottom: 0;">
+        <label for="firstName">First name</label>
+        <input type="text" id="firstName" placeholder="Jane">
+      </div>
+      <div class="field" style="margin-bottom: 0;">
+        <label for="lastName">Last name</label>
+        <input type="text" id="lastName" placeholder="Smith">
+      </div>
+    </div>
+    <div class="field">
+      <label for="donorEmail">Email</label>
+      <input type="email" id="donorEmail" placeholder="jane@email.com">
+    </div>
+
+    <div class="checkbox-row">
+      <input type="checkbox" id="publicName" checked>
+      <label for="publicName">Display my name publicly on the supporters list.</label>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="agreeTerms">
+      <label for="agreeTerms">I have read and agree to the <button type="button" class="terms-link" id="openTerms">Terms and Conditions</button>.</label>
+    </div>
+
+    <button class="btn btn-team-red" id="donateBtn" style="margin-top: 22px;">Checkout</button>
+    <div class="form-note">Payments aren't connected yet — this is a working demo.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-contact">
+    <span>ScoreMore</span>
+    <a href="mailto:maxdraper21@gmail.com">maxdraper21@gmail.com</a>
+    <a href="tel:19492881245">949-288-1245</a>
+    <span>Rancho Santa Margarita, CA</span>
+  </div>
+  ScoreMore - LoseLess
+</footer>
+
+<div class="modal-overlay" id="termsModal">
+  <div class="modal-card">
+    <button type="button" class="modal-close" id="closeTerms">&times;</button>
+    <h2>Terms and Conditions</h2>
+    <p>These Terms and Conditions govern donations made through ScoreMore on behalf of participating school teams and athletes. By checking the agreement box and submitting a donation, you confirm that you have read, understood, and accepted the terms below.</p>
+
+    <h3>1. Nature of Donations</h3>
+    <p>Donations made through ScoreMore are voluntary contributions intended to support the fundraising goals of the selected team or athlete. Donations are not payments for goods or services and are generally non-refundable except where required by law or at ScoreMore's discretion.</p>
+
+    <h3>2. Use of Funds</h3>
+    <ul>
+      <li>Funds raised are directed toward team-related expenses such as travel, equipment, and gear.</li>
+      <li>Teams and school staff are responsible for the ultimate allocation of funds raised.</li>
+      <li>ScoreMore does not guarantee a specific use for any individual donation.</li>
+    </ul>
+
+    <h3>3. Donor Information</h3>
+    <p>Your name, email, and donation amount are collected to process your gift and provide a receipt. If you opt in, your name may be displayed publicly on the relevant fundraising page. You may choose to keep your donation private at the time of giving.</p>
+
+    <h3>4. Payments</h3>
+    <p>This is currently a demonstration environment. No real payment processor is connected, and no funds are transferred when using this form. In a live version, payments would be processed securely through a third-party payment provider.</p>
+
+    <h3>5. Changes to These Terms</h3>
+    <p>ScoreMore may update these Terms and Conditions from time to time. Continued use of the donation platform after changes are posted constitutes acceptance of the revised terms.</p>
+
+    <h3>6. Contact</h3>
+    <p>Questions about these terms can be directed to maxdraper21@gmail.com.</p>
+  </div>
+</div>
+
+<script src="branding.js"></script>
+<script>
+  var SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbw5yyVcUzHe_iqu5ZrejsvZhxZhG5WNion6SE-1cjXsD_k9UUqu-wk_HUO1FR4mjK5Oew/exec';
+  var params = new URLSearchParams(window.location.search);
+  var player = params.get('player');
+  var teamKey = params.get('team') || '';
+  var teamName = 'your team';
+  scoremoreLoadBranding(teamKey, SHEETS_WEBHOOK_URL);
+
+  function updateDonateText() {
+    if (player) {
+      document.getElementById('donateTitle').textContent = 'Support ' + player;
+      document.getElementById('donateSub').textContent = 'Your donation goes directly toward ' + player + '\'s fundraising goal for ' + teamName + '.';
+    }
+  }
+  updateDonateText();
+
+  if (SHEETS_WEBHOOK_URL && teamKey) {
+    fetch(SHEETS_WEBHOOK_URL + '?type=teams')
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        var match = (data.teams || []).find(function (t) { return t.key === teamKey; });
+        if (match) {
+          teamName = match.name;
+          updateDonateText();
+          if (match.logo) {
+            var logoImg = document.getElementById('donateTeamLogo');
+            logoImg.src = match.logo;
+            logoImg.style.display = 'inline-block';
+          }
+        }
+      })
+      .catch(function () { /* keep fallback */ });
+  }
+
+  var chips = document.querySelectorAll('.amount-chip');
+  var customInput = document.getElementById('customAmount');
+  var donateBtn = document.getElementById('donateBtn');
+  var amountError = document.getElementById('amountError');
+  var currentAmt = 100;
+
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      chips.forEach(function (c) { c.classList.remove('active'); });
+      chip.classList.add('active');
+      customInput.value = '';
+      amountError.style.display = 'none';
+      currentAmt = Number(chip.dataset.amt);
+    });
+  });
+
+  customInput.addEventListener('input', function () {
+    chips.forEach(function (c) { c.classList.remove('active'); });
+    var val = parseFloat(customInput.value);
+    if (!isNaN(val) && val >= 1.00) {
+      amountError.style.display = 'none';
+      currentAmt = val;
+    }
+  });
+
+  function isValidName(v) {
+    return /^[A-Za-z][A-Za-z\s'-]*$/.test(v.trim());
+  }
+  function isValidEmail(v) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+  }
+
+  ['firstName', 'lastName', 'donorEmail'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', function () {
+      this.classList.remove('field-invalid');
+    });
+  });
+
+  donateBtn.addEventListener('click', function () {
+    var customVal = parseFloat(customInput.value);
+    if (customInput.value !== '' && (isNaN(customVal) || customVal < 1.00)) {
+      amountError.style.display = 'block';
+      customInput.focus();
+      return;
+    }
+
+    var firstEl = document.getElementById('firstName');
+    var lastEl = document.getElementById('lastName');
+    var emailEl = document.getElementById('donorEmail');
+    var checks = [
+      { el: firstEl, valid: isValidName(firstEl.value) },
+      { el: lastEl, valid: isValidName(lastEl.value) },
+      { el: emailEl, valid: isValidEmail(emailEl.value) }
+    ];
+    var firstInvalid = null;
+    checks.forEach(function (c) {
+      if (!c.valid) {
+        c.el.classList.add('field-invalid');
+        if (!firstInvalid) firstInvalid = c.el;
+      } else {
+        c.el.classList.remove('field-invalid');
+      }
+    });
+    if (firstInvalid) {
+      alert('Please make sure every field is filled out correctly before continuing.');
+      firstInvalid.focus();
+      return;
+    }
+
+    if (!document.getElementById('agreeTerms').checked) {
+      alert('Please agree to the Terms and Conditions before continuing.');
+      return;
+    }
+
+    var payload = {
+      amount: currentAmt,
+      player: player || '',
+      team: teamKey,
+      first: firstEl.value.trim(),
+      last: lastEl.value.trim(),
+      email: emailEl.value.trim(),
+      publicName: document.getElementById('publicName').checked ? '1' : '0'
+    };
+
+    donateBtn.disabled = true;
+    var originalText = donateBtn.textContent;
+    donateBtn.textContent = 'Redirecting to secure checkout…';
+
+    fetch('/.netlify/functions/create-checkout-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error('Stripe checkout isn\'t connected yet.');
+        return res.json();
+      })
+      .then(function (data) {
+        if (data.url) {
+          window.location.href = data.url; // real Stripe-hosted checkout page
+        } else {
+          throw new Error('No checkout URL returned.');
+        }
+      })
+      .catch(function () {
+        // Falls back to the demo payment page until real Stripe hosting is connected.
+        donateBtn.disabled = false;
+        donateBtn.textContent = originalText;
+        var qs = new URLSearchParams();
+        qs.set('amt', currentAmt);
+        if (player) qs.set('player', player);
+        qs.set('team', teamKey);
+        qs.set('first', firstEl.value.trim());
+        qs.set('last', lastEl.value.trim());
+        qs.set('email', emailEl.value.trim());
+        qs.set('public', document.getElementById('publicName').checked ? '1' : '0');
+        window.location.href = 'payment.html?' + qs.toString();
+      });
+  });
+
+  var termsModal = document.getElementById('termsModal');
+  document.getElementById('openTerms').addEventListener('click', function () {
+    termsModal.classList.add('open');
+  });
+  document.getElementById('closeTerms').addEventListener('click', function () {
+    termsModal.classList.remove('open');
+  });
+  termsModal.addEventListener('click', function (e) {
+    if (e.target === termsModal) termsModal.classList.remove('open');
+  });
+</script>
+
+</body>
+</html>

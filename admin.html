@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — ScoreMore</title>
+<link rel="stylesheet" href="styles.css">
+<meta name="robots" content="noindex, nofollow">
+</head>
+<body style="--team-primary:#1E6B8F; --team-secondary:#D6CE5C;">
+
+<nav class="nav">
+  <div class="nav-inner" style="justify-content: flex-start;">
+    <a href="index.html" style="text-decoration: none;">
+      <div class="logo">Score<span>More</span><div class="tagline">ScoreMore - LoseLess</div></div>
+    </a>
+  </div>
+</nav>
+
+<div id="loginGate" class="admin-login-wrap">
+  <div class="form-card" style="max-width: 420px;">
+    <div class="donate-eyebrow">Staff Only</div>
+    <h2 class="section-title" style="font-size: 24px; margin-bottom: 6px;">Admin Login</h2>
+    <p class="section-sub" style="margin-bottom: 8px;">This dashboard is restricted to staff.</p>
+    <div class="field">
+      <label for="adminPassword">Password</label>
+      <input type="password" id="adminPassword" placeholder="Enter password">
+    </div>
+    <div class="amount-error" id="loginError" style="display: none;">Incorrect password. Please try again.</div>
+    <button class="btn btn-scoremore" id="loginBtn" style="margin-top: 6px;">Log In</button>
+    <div class="form-note">Demo only — this password check runs in the browser and is not secure. Real staff-only access needs a proper login system on a real backend before this goes live.</div>
+  </div>
+</div>
+
+<div id="dashboard" class="section" style="display: none; padding-top: 40px;">
+  <div class="wrap">
+    <div class="donate-eyebrow">Staff Only · ScoreMore</div>
+    <h2 class="section-title" style="font-size: 30px; margin-bottom: 4px;">Admin Dashboard</h2>
+    <p class="section-sub" style="margin-bottom: 0;">Overview across every team, plus a detailed view for each.</p>
+
+    <div class="admin-note" id="sheetsConnectBox" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 24px;">
+      <div style="flex: 1; min-width: 240px;">
+        <b id="dataModeLabel" style="color: var(--ink);">Showing demo data.</b>
+        <span id="dataModeSub"> Paste your Google Sheets Web App URL to switch to real donation numbers.</span>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="sheetsConnectFields">
+        <input type="text" id="sheetsUrlInput" placeholder="Google Sheets Web App URL" style="min-width: 260px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; font-size: 13px; font-family: var(--mono);">
+        <button class="btn btn-scoremore" id="connectSheetBtn" style="width: auto; padding: 10px 18px;">Connect</button>
+      </div>
+    </div>
+    <div id="sheetsConnectedBar" style="display: none; align-items: center; gap: 10px; margin-top: 24px; font-size: 13px; color: var(--ink-soft);">
+      <span style="color: #2E9E5B; font-weight: 700;">&#10003; Connected to Google Sheet</span>
+      <button type="button" id="editSheetsUrlBtn" class="terms-link" style="text-decoration: underline; background: none; border: none; cursor: pointer; font-size: 13px;">Change</button>
+    </div>
+
+    <div class="admin-section-title" style="margin-top: 28px;">All Teams Combined</div>
+    <div class="admin-stat-grid" id="combinedStatGrid"></div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr><th>Team</th><th>Players</th><th>Raised</th><th>Goal</th><th>% of Goal</th><th>Donations</th><th></th><th></th></tr>
+        </thead>
+        <tbody id="teamsOverviewBody"></tbody>
+      </table>
+    </div>
+
+    <details style="margin-top: 40px;">
+      <summary class="admin-section-title" style="cursor: pointer; display: flex; align-items: center; gap: 8px;">Manage Teams &amp; Players</summary>
+      <div style="margin-top: 16px;">
+
+    <div class="admin-section-title" style="margin-top: 0; font-size: 18px;">Add a New Team</div>
+    <p style="font-size: 13px; color: var(--ink-soft); margin-bottom: 16px;">Adds the team to your database and gives you a link players use to sign in or create their account for that team. Requires a connected Google Sheet (above).</p>
+    <div class="admin-note" style="display: block;">
+      <div class="name-row">
+        <div class="field" style="margin-bottom: 0;">
+          <label for="newTeamName">Team name</label>
+          <input type="text" id="newTeamName" placeholder="Lincoln High Boys Basketball">
+        </div>
+        <div class="field" style="margin-bottom: 0;">
+          <label for="newTeamGoal">Team fundraising goal</label>
+          <div class="custom-amount-wrap" style="margin-top: 0;">
+            <span class="prefix">$</span>
+            <input type="number" id="newTeamGoal" min="1" step="1" placeholder="10000">
+          </div>
+        </div>
+      </div>
+      <div class="name-row" style="margin-top: 14px;">
+        <div class="field" style="margin-bottom: 0;">
+          <label for="newTeamEndDate">Fundraiser end date</label>
+          <input type="date" id="newTeamEndDate">
+        </div>
+        <div class="field" style="margin-bottom: 0;">
+          <label>Team colors (primary / accent)</label>
+          <div style="display: flex; gap: 8px; align-items: center; height: 46px;">
+            <input type="color" id="newTeamPrimary" value="#14213D" style="width: 42px; height: 40px; padding: 2px; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; flex-shrink: 0;">
+            <input type="text" id="newTeamPrimaryHex" value="#14213D" placeholder="#14213D" maxlength="7" style="width: 90px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; font-family: var(--mono); font-size: 13px;">
+            <input type="color" id="newTeamSecondary" value="#C8102E" style="width: 42px; height: 40px; padding: 2px; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; flex-shrink: 0;">
+            <input type="text" id="newTeamSecondaryHex" value="#C8102E" placeholder="#C8102E" maxlength="7" style="width: 90px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; font-family: var(--mono); font-size: 13px;">
+          </div>
+        </div>
+      </div>
+      <div class="field" style="margin-top: 14px;">
+        <label for="newTeamLogo">School logo (optional)</label>
+        <input type="file" id="newTeamLogo" accept="image/*">
+        <div id="newTeamLogoPreviewWrap" style="display: none; margin-top: 10px;">
+          <img id="newTeamLogoPreview" style="height: 60px; border-radius: 6px; border: 1px solid var(--line);">
+        </div>
+      </div>
+      <button class="btn btn-scoremore" id="addTeamBtn" style="margin-top: 16px; width: auto; padding: 12px 22px;">Add Team</button>
+      <div id="newTeamResult" style="display: none; margin-top: 18px;">
+        <div class="field-label" style="margin-top: 0;">Player sign-up / sign-in link</div>
+        <div class="link-box">
+          <span id="newTeamLink"></span>
+          <button class="copy-btn copy-btn-scoremore" id="copyNewTeamLink">Copy Link</button>
+        </div>
+        <p style="font-size: 12px; color: var(--ink-soft);">Send this link to the team's players — it lets them sign in or create an account, and it's isolated from every other team.</p>
+      </div>
+    </div>
+
+    <div class="admin-section-title" style="margin-top: 32px; font-size: 18px;">Add a Player</div>
+    <p style="font-size: 13px; color: var(--ink-soft); margin-bottom: 16px;">Manually add a player and their info — useful if they haven't signed up themselves yet.</p>
+    <div class="admin-note" style="display: block;">
+      <div class="name-row">
+        <div class="field" style="margin-bottom: 0;">
+          <label for="addPlayerTeam">Team</label>
+          <select id="addPlayerTeam"><option value="">Select a team...</option></select>
+        </div>
+        <div class="field" style="margin-bottom: 0;">
+          <label for="addPlayerName">Player name</label>
+          <input type="text" id="addPlayerName" placeholder="Jake Alvarez">
+        </div>
+      </div>
+      <div class="name-row" style="margin-top: 14px;">
+        <div class="field" style="margin-bottom: 0;">
+          <label for="addPlayerEmail">Player email</label>
+          <input type="email" id="addPlayerEmail" placeholder="jake@email.com">
+        </div>
+        <div class="field" style="margin-bottom: 0;">
+          <label for="addPlayerClassYear">Class year</label>
+          <select id="addPlayerClassYear">
+            <option value="">Select...</option>
+            <option>2027</option>
+            <option>2028</option>
+            <option>2029</option>
+            <option>2030</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" style="margin-top: 14px;">
+        <label for="addPlayerGoal">Personal fundraising goal</label>
+        <div class="custom-amount-wrap" style="margin-top: 0;">
+          <span class="prefix">$</span>
+          <input type="number" id="addPlayerGoal" min="1" step="1" value="1000">
+        </div>
+      </div>
+      <button class="btn btn-scoremore" id="addPlayerBtn" style="margin-top: 16px; width: auto; padding: 12px 22px;">Add Player</button>
+    </div>
+
+    <div class="admin-section-title" style="margin-top: 32px; font-size: 18px;">Merge Players</div>
+    <p style="font-size: 13px; color: var(--ink-soft); margin-bottom: 16px;">Combine two entries into one — every donation logged to the one you remove gets moved onto the one you keep. Useful for duplicate sign-ups.</p>
+    <div class="admin-note" style="display: block;">
+      <div class="field">
+        <label for="mergeTeam">Team</label>
+        <select id="mergeTeam"><option value="">Select a team...</option></select>
+      </div>
+      <div class="name-row" style="margin-top: 14px;">
+        <div class="field" style="margin-bottom: 0;">
+          <label for="mergeSource">Merge this player&hellip;</label>
+          <select id="mergeSource"><option value="">Select a team first</option></select>
+        </div>
+        <div class="field" style="margin-bottom: 0;">
+          <label for="mergeTarget">&hellip;into this player</label>
+          <select id="mergeTarget"><option value="">Select a team first</option></select>
+        </div>
+      </div>
+      <button class="btn btn-scoremore" id="mergePlayersBtn" style="margin-top: 16px; width: auto; padding: 12px 22px;">Merge</button>
+    </div>
+
+      </div>
+    </details>
+
+    <div id="teamSections"></div>
+
+    <div id="archivedTeamsSection" style="display: none; margin-top: 56px; padding-top: 8px; border-top: 2px solid var(--line);">
+      <div class="admin-section-title" style="margin-top: 20px;">Recently Removed</div>
+      <p style="font-size: 13px; color: var(--ink-soft); margin-bottom: 16px;">Removed teams land here as a backup, not deleted for good. Restore any of them back to your active list.</p>
+      <div id="archivedTeamsList"></div>
+    </div>
+
+    <div class="admin-section-title">Player Account Submissions</div>
+    <div class="admin-note">
+      Player sign-up details (contact info, family &amp; network relationships, and milestone/matching challenges) will appear here once the sign-up flow is connected to a real database. Right now those forms are demos and don't save anywhere yet.
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <div class="footer-contact">
+    <span>ScoreMore</span>
+    <a href="mailto:maxdraper21@gmail.com">maxdraper21@gmail.com</a>
+    <a href="tel:19492881245">949-288-1245</a>
+    <span>Rancho Santa Margarita, CA</span>
+  </div>
+  ScoreMore - LoseLess
+</footer>
+
+<script>
+  // Set once you log in successfully — never hardcoded in this file, so it's
+  // never visible in the page source. Every admin-only Sheets request needs
+  // this attached.
+  var ADMIN_SHEETS_SECRET = null;
+
+  document.getElementById('loginBtn').addEventListener('click', attemptLogin);
+  document.getElementById('adminPassword').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') attemptLogin();
+  });
+
+  function attemptLogin() {
+    var val = document.getElementById('adminPassword').value;
+    var btn = document.getElementById('loginBtn');
+    btn.disabled = true;
+    var originalText = btn.textContent;
+    btn.textContent = 'Checking…';
+
+    fetch('/.netlify/functions/admin-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: val })
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        btn.disabled = false;
+        btn.textContent = originalText;
+        if (data.success) {
+          ADMIN_SHEETS_SECRET = data.secret;
+          document.getElementById('loginGate').style.display = 'none';
+          document.getElementById('dashboard').style.display = 'block';
+          var savedUrl = localStorage.getItem('scoremore_sheets_url');
+          if (savedUrl) {
+            document.getElementById('sheetsUrlInput').value = savedUrl;
+            loadLiveData(savedUrl);
+          }
+          renderDashboard();
+        } else {
+          document.getElementById('loginError').style.display = 'block';
+        }
+      })
+      .catch(function () {
+        btn.disabled = false;
+        btn.textContent = originalText;
+        alert('Could not reach the login check. This admin login only works once the site is deployed to Netlify with the admin-login function — it will not work from a locally opened file.');
+      });
+  }
+
+  var TEAMS = [];
+
+  var TAKE_RATE = 0.05;
+  var liveDonations = null; // set once fetched from Google Sheets
+  var livePlayers = [];     // set once fetched from Google Sheets
+
+  function applyLivePlayers() {
+    TEAMS.forEach(function (t) {
+      var teamPlayers = livePlayers.filter(function (p) { return p.team === t.key; });
+      if (teamPlayers.length > 0) {
+        t.players = teamPlayers.map(function (p) {
+          return { key: p.key, name: p.name, goal: p.goal || 1000, classYear: p.classYear, raised: 0, supporters: [], file: null };
+        });
+      }
+    });
+  }
+
+  function mergeLiveData() {
+    TEAMS.forEach(function (t) {
+      t.players.forEach(function (p) {
+        if (liveDonations) {
+          var matches = liveDonations.filter(function (d) {
+            return d.team === t.name && d.player === p.name;
+          });
+          p.liveRaised = matches.reduce(function (sum, d) { return sum + Number(d.amount || 0); }, 0);
+          p.liveSupporters = matches.map(function (d) {
+            var donorName = (d.donorFirst || '') + ' ' + (d.donorLast || '');
+            return { name: donorName.trim() || 'Anonymous', time: formatTimestamp(d.timestamp), amt: Number(d.amount || 0) };
+          }).sort(function (a, b) { return b.amt - a.amt; });
+        } else {
+          p.liveRaised = null;
+          p.liveSupporters = null;
+        }
+      });
+
+      // Rank players by amount raised (live if available, else demo data).
+      t.players.sort(function (a, b) {
+        var av = liveDonations ? a.liveRaised : a.raised;
+        var bv = liveDonations ? b.liveRaised : b.raised;
+        return bv - av;
+      });
+      t.players.forEach(function (p, idx) { p.rank = idx + 1; });
+
+      t.totalRaised = t.players.reduce(function (sum, p) { return sum + (liveDonations ? p.liveRaised : p.raised); }, 0);
+      t.totalDonations = t.players.reduce(function (sum, p) { return sum + (liveDonations ? p.liveSupporters.length : p.supporters.length); }, 0);
+    });
+  }
+
+  function formatTimestamp(ts) {
+    if (!ts) return '';
+    var d = new Date(ts);
+    if (isNaN(d)) return String(ts);
+    return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function updateDataModeUI() {
+    var label = document.getElementById('dataModeLabel');
+    var sub = document.getElementById('dataModeSub');
+    if (liveDonations) {
+      label.textContent = 'Showing live data — ' + liveDonations.length + ' real donation' + (liveDonations.length === 1 ? '' : 's') + ' loaded.';
+      sub.textContent = ' Reconnect any time to refresh.';
+      document.getElementById('sheetsConnectBox').style.display = 'none';
+      document.getElementById('sheetsConnectedBar').style.display = 'flex';
+    } else {
+      label.textContent = 'Showing demo data.';
+      sub.textContent = ' Paste your Google Sheets Web App URL to switch to real donation numbers.';
+      document.getElementById('sheetsConnectBox').style.display = 'flex';
+      document.getElementById('sheetsConnectedBar').style.display = 'none';
+    }
+  }
+
+  document.getElementById('editSheetsUrlBtn').addEventListener('click', function () {
+    document.getElementById('sheetsConnectBox').style.display = 'flex';
+    document.getElementById('sheetsConnectedBar').style.display = 'none';
+  });
+
+  function loadLiveData(url) {
+    fetch(url + '?secret=' + encodeURIComponent(ADMIN_SHEETS_SECRET))
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        liveDonations = data.donations || [];
+        localStorage.setItem('scoremore_sheets_url', url);
+        return fetch(url + '?type=teams');
+      })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        (data.teams || []).forEach(function (remote) {
+          var local = TEAMS.find(function (t) { return t.key === remote.key; });
+          if (local) {
+            if (remote.endDate) local.endDate = remote.endDate;
+            if (remote.primary) local.primary = remote.primary;
+            if (remote.secondary) local.secondary = remote.secondary;
+          } else {
+            // A team added via "Add a New Team" that doesn't have a built public page yet.
+            TEAMS.push({ key: remote.key, name: remote.name, goal: remote.goal || 0, endDate: remote.endDate || '', primary: remote.primary || '', secondary: remote.secondary || '', players: [] });
+          }
+        });
+        return fetch(url + '?type=players');
+      })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        livePlayers = data.players || [];
+        applyLivePlayers();
+        mergeLiveData();
+        updateDataModeUI();
+        renderDashboard();
+        populateTeamSelects();
+        loadArchivedTeams(url);
+      })
+      .catch(function () {
+        alert('Could not load data from that URL. Double check it\'s the correct Google Sheets Web App URL and that it\'s deployed with "Anyone" access.');
+      });
+  }
+
+  function loadArchivedTeams(url) {
+    fetch(url + '?type=teams_archive&secret=' + encodeURIComponent(ADMIN_SHEETS_SECRET))
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        var archived = data.archived || [];
+        var section = document.getElementById('archivedTeamsSection');
+        var list = document.getElementById('archivedTeamsList');
+        if (archived.length === 0) {
+          section.style.display = 'none';
+          return;
+        }
+        section.style.display = 'block';
+        list.innerHTML = archived.map(function (t) {
+          var when = t.deletedDate ? new Date(t.deletedDate).toLocaleDateString() : '';
+          return '<div class="family-row" style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">' +
+            '<div><b>' + t.name + '</b><div style="font-size: 12px; color: var(--ink-soft);">Removed ' + when + '</div></div>' +
+            '<button class="btn btn-scoremore team-restore-btn" data-team-key="' + t.key + '" data-team-name="' + t.name.replace(/"/g, '&quot;') + '" style="width: auto; padding: 8px 16px; font-size: 13px;">Restore</button>' +
+            '</div>';
+        }).join('');
+
+        document.querySelectorAll('.team-restore-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var key = btn.dataset.teamKey;
+            var name = btn.dataset.teamName;
+            var sheetsUrl = document.getElementById('sheetsUrlInput').value.trim();
+            btn.textContent = 'Restoring…';
+            btn.disabled = true;
+            fetch(sheetsUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain' },
+              body: JSON.stringify({ type: 'restore_team', key: key, secret: ADMIN_SHEETS_SECRET })
+            })
+              .then(function () {
+                loadLiveData(sheetsUrl);
+              })
+              .catch(function () {
+                alert('Could not restore "' + name + '" — check your Google Sheet connection.');
+                btn.textContent = 'Restore';
+                btn.disabled = false;
+              });
+          });
+        });
+      })
+      .catch(function () { /* archive tab may not exist yet — nothing to show */ });
+  }
+
+  function populateTeamSelects() {
+    var options = '<option value="">Select a team...</option>' +
+      TEAMS.map(function (t) { return '<option value="' + t.key + '">' + t.name + '</option>'; }).join('');
+    document.getElementById('addPlayerTeam').innerHTML = options;
+    document.getElementById('mergeTeam').innerHTML = options;
+  }
+
+  document.getElementById('addPlayerBtn').addEventListener('click', function () {
+    var sheetsUrl = document.getElementById('sheetsUrlInput').value.trim();
+    if (!sheetsUrl) {
+      alert('Connect your Google Sheet first (the box near the top) to add players.');
+      return;
+    }
+    var team = document.getElementById('addPlayerTeam').value;
+    var name = document.getElementById('addPlayerName').value.trim();
+    var email = document.getElementById('addPlayerEmail').value.trim();
+    var classYear = document.getElementById('addPlayerClassYear').value;
+    var goal = document.getElementById('addPlayerGoal').value.trim();
+    if (!team || !name || !goal) {
+      alert('Please pick a team and fill in the player\'s name and goal.');
+      return;
+    }
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = 'Adding…';
+    fetch(sheetsUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ type: 'add_player', team: team, name: name, email: email, classYear: classYear, goal: goal, secret: ADMIN_SHEETS_SECRET })
+    })
+      .then(function () {
+        document.getElementById('addPlayerName').value = '';
+        document.getElementById('addPlayerEmail').value = '';
+        document.getElementById('addPlayerClassYear').value = '';
+        document.getElementById('addPlayerGoal').value = '1000';
+        btn.disabled = false;
+        btn.textContent = 'Add Player';
+        loadLiveData(sheetsUrl);
+      })
+      .catch(function () {
+        alert('Something went wrong adding the player. Check your Google Sheet connection.');
+        btn.disabled = false;
+        btn.textContent = 'Add Player';
+      });
+  });
+
+  function populatePlayerSelect(selectId, teamKey) {
+    var select = document.getElementById(selectId);
+    var teamPlayers = livePlayers.filter(function (p) { return p.team === teamKey; });
+    if (teamPlayers.length === 0) {
+      select.innerHTML = '<option value="">No players on this team yet</option>';
+      return;
+    }
+    select.innerHTML = '<option value="">Select a player...</option>' +
+      teamPlayers.map(function (p) { return '<option value="' + p.key + '">' + p.name + '</option>'; }).join('');
+  }
+
+  document.getElementById('mergeTeam').addEventListener('change', function () {
+    var teamKey = this.value;
+    populatePlayerSelect('mergeSource', teamKey);
+    populatePlayerSelect('mergeTarget', teamKey);
+  });
+
+  document.getElementById('mergePlayersBtn').addEventListener('click', function () {
+    var sheetsUrl = document.getElementById('sheetsUrlInput').value.trim();
+    if (!sheetsUrl) {
+      alert('Connect your Google Sheet first (the box near the top) to merge players.');
+      return;
+    }
+    var sourceKey = document.getElementById('mergeSource').value;
+    var targetKey = document.getElementById('mergeTarget').value;
+    if (!sourceKey || !targetKey) {
+      alert('Pick both a player to merge and a player to merge it into.');
+      return;
+    }
+    if (sourceKey === targetKey) {
+      alert('Pick two different players to merge.');
+      return;
+    }
+    var sourcePlayer = livePlayers.find(function (p) { return p.key === sourceKey; });
+    var targetPlayer = livePlayers.find(function (p) { return p.key === targetKey; });
+    var confirmMsg = 'Merge "' + (sourcePlayer ? sourcePlayer.name : sourceKey) + '" into "' + (targetPlayer ? targetPlayer.name : targetKey) + '"?\n\n' +
+      'All donations logged to "' + (sourcePlayer ? sourcePlayer.name : sourceKey) + '" will move to "' + (targetPlayer ? targetPlayer.name : targetKey) + '", and the first entry will be removed. This can\'t be undone automatically.';
+    if (!confirm(confirmMsg)) return;
+
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = 'Merging…';
+    fetch(sheetsUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ type: 'merge_players', sourceKey: sourceKey, targetKey: targetKey, secret: ADMIN_SHEETS_SECRET })
+    })
+      .then(function () {
+        btn.disabled = false;
+        btn.textContent = 'Merge';
+        loadLiveData(sheetsUrl);
+      })
+      .catch(function () {
+        alert('Something went wrong merging those players. Check your Google Sheet connection.');
+        btn.disabled = false;
+        btn.textContent = 'Merge';
+      });
+  });
+
+  document.getElementById('connectSheetBtn').addEventListener('click', function () {
+    var url = document.getElementById('sheetsUrlInput').value.trim();
+    if (!url) return;
+    loadLiveData(url);
+  });
+
+  function syncColorPair(colorId, hexId) {
+    var colorEl = document.getElementById(colorId);
+    var hexEl = document.getElementById(hexId);
+    colorEl.addEventListener('input', function () {
+      hexEl.value = colorEl.value.toUpperCase();
+    });
+    hexEl.addEventListener('input', function () {
+      var v = hexEl.value.trim();
+      if (/^#([0-9A-Fa-f]{6})$/.test(v)) {
+        colorEl.value = v;
+      }
+    });
+  }
+  syncColorPair('newTeamPrimary', 'newTeamPrimaryHex');
+  syncColorPair('newTeamSecondary', 'newTeamSecondaryHex');
+
+  var newTeamLogoDataUrl = '';
+  document.getElementById('newTeamLogo').addEventListener('change', function (e) {
+    var file = e.target.files[0];
+    if (!file) { newTeamLogoDataUrl = ''; document.getElementById('newTeamLogoPreviewWrap').style.display = 'none'; return; }
+    var reader = new FileReader();
+    reader.onload = function (evt) {
+      var img = new Image();
+      img.onload = function () {
+        // Resize down so it doesn't bloat the Sheet — 240px tall is plenty for a logo.
+        var maxHeight = 240;
+        var scale = Math.min(1, maxHeight / img.height);
+        var canvas = document.createElement('canvas');
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        newTeamLogoDataUrl = canvas.toDataURL('image/png');
+        document.getElementById('newTeamLogoPreview').src = newTeamLogoDataUrl;
+        document.getElementById('newTeamLogoPreviewWrap').style.display = 'block';
+      };
+      img.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('addTeamBtn').addEventListener('click', function () {
+    var sheetsUrl = document.getElementById('sheetsUrlInput').value.trim();
+    if (!sheetsUrl) {
+      alert('Connect your Google Sheet first (the box above) — new teams are stored there.');
+      return;
+    }
+    var name = document.getElementById('newTeamName').value.trim();
+    var goal = document.getElementById('newTeamGoal').value.trim();
+    var endDate = document.getElementById('newTeamEndDate').value;
+    var primary = document.getElementById('newTeamPrimaryHex').value.trim();
+    var secondary = document.getElementById('newTeamSecondaryHex').value.trim();
+    if (!name || !goal || !endDate) {
+      alert('Please fill out the team name, goal, and end date.');
+      return;
+    }
+    var hexPattern = /^#([0-9A-Fa-f]{6})$/;
+    if (!hexPattern.test(primary) || !hexPattern.test(secondary)) {
+      alert('Colors need to be a valid hex code, like #14213D.');
+      return;
+    }
+    var key = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = 'Adding…';
+
+    fetch(sheetsUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ type: 'add_team', key: key, name: name, goal: goal, endDate: endDate, primary: primary, secondary: secondary, logo: newTeamLogoDataUrl, secret: ADMIN_SHEETS_SECRET })
+    })
+      .then(function () {
+        var link = window.location.origin + window.location.pathname.replace('admin.html', '') + 'join.html?team=' + key;
+        document.getElementById('newTeamLink').textContent = link;
+        document.getElementById('newTeamResult').style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Add Team';
+
+        // Show it in the dashboard immediately, no reconnect needed.
+        if (!TEAMS.find(function (t) { return t.key === key; })) {
+          TEAMS.push({ key: key, name: name, goal: Number(goal) || 0, endDate: endDate, primary: primary, secondary: secondary, logo: newTeamLogoDataUrl, players: [] });
+        }
+        document.getElementById('newTeamLogo').value = '';
+        newTeamLogoDataUrl = '';
+        document.getElementById('newTeamLogoPreviewWrap').style.display = 'none';
+        renderDashboard();
+        populateTeamSelects();
+        var newSection = document.getElementById('team-' + key);
+        if (newSection) newSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      })
+      .catch(function () {
+        alert('Something went wrong adding the team. Double check your Google Sheet is connected correctly.');
+        btn.disabled = false;
+        btn.textContent = 'Add Team';
+      });
+  });
+
+  document.getElementById('copyNewTeamLink').addEventListener('click', function () {
+    var text = document.getElementById('newTeamLink').textContent;
+    var btn = this;
+    function showCopied() {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(function () { btn.textContent = 'Copy Link'; btn.classList.remove('copied'); }, 1800);
+    }
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(showCopied).catch(showCopied);
+    } else {
+      showCopied();
+    }
+  });
+
+  function renderDashboard() {
+    mergeLiveData();
+    var grandRaised = 0, grandGoal = 0, grandDonations = 0, grandPlayers = 0;
+
+    TEAMS.forEach(function (t) {
+      grandRaised += t.totalRaised;
+      grandGoal += t.goal;
+      grandDonations += t.totalDonations;
+      grandPlayers += t.players.length;
+    });
+
+    var combinedStats = [
+      { num: '$' + grandRaised.toLocaleString(), lbl: 'Total Raised — All Teams' },
+      { num: '$' + Math.round(grandRaised * TAKE_RATE).toLocaleString(), lbl: 'Your Take (5%)' },
+      { num: '$' + grandGoal.toLocaleString(), lbl: 'Combined Goal' },
+      { num: (grandGoal ? Math.round((grandRaised / grandGoal) * 100) : 0) + '%', lbl: 'Of Combined Goal' },
+      { num: TEAMS.length, lbl: 'Teams' },
+      { num: grandPlayers, lbl: 'Total Players' },
+      { num: grandDonations, lbl: 'Total Donations' },
+      { num: '$' + (grandDonations ? Math.round(grandRaised / grandDonations) : 0), lbl: 'Avg Donation' }
+    ];
+    document.getElementById('combinedStatGrid').innerHTML = combinedStats.map(function (s) {
+      return '<div class="admin-stat-card"><div class="num">' + s.num + '</div><div class="lbl">' + s.lbl + '</div></div>';
+    }).join('');
+
+    document.getElementById('teamsOverviewBody').innerHTML = TEAMS.map(function (t) {
+      var pct = Math.round((t.totalRaised / t.goal) * 100);
+      return '<tr>' +
+        '<td><b>' + t.name + '</b></td>' +
+        '<td>' + t.players.length + '</td>' +
+        '<td class="amt">$' + t.totalRaised.toLocaleString() + '</td>' +
+        '<td>$' + t.goal.toLocaleString() + '</td>' +
+        '<td>' + pct + '%</td>' +
+        '<td>' + t.totalDonations + '</td>' +
+        '<td><a href="#team-' + t.key + '" class="terms-link" style="text-decoration: underline;">Jump to team &darr;</a></td>' +
+        '<td><button class="terms-link team-remove-btn" data-team-key="' + t.key + '" data-team-name="' + t.name.replace(/"/g, '&quot;') + '" style="text-decoration: underline; background: none; border: none; color: #D6202E; cursor: pointer; font-size: inherit;">Remove</button></td>' +
+        '</tr>';
+    }).join('');
+
+    var sectionsHtml = TEAMS.map(function (t) {
+      var pct = Math.round((t.totalRaised / t.goal) * 100);
+      var avgDonation = t.totalDonations ? Math.round(t.totalRaised / t.totalDonations) : 0;
+
+      var rosterRows = t.players.slice().sort(function (a, b) { return a.rank - b.rank; }).map(function (p) {
+        var raised = liveDonations ? p.liveRaised : p.raised;
+        var supporters = liveDonations ? p.liveSupporters : p.supporters;
+        var pPct = Math.round((raised / p.goal) * 100);
+        var viewCell = p.file ? '<a href="' + p.file + '" class="terms-link" style="text-decoration: underline;">View page</a>' : '<span style="color: var(--ink-soft); font-size: 12px;">No page yet</span>';
+        var removeCell = p.key ? '<button class="terms-link player-remove-btn" data-player-key="' + p.key + '" data-player-name="' + p.name.replace(/"/g, '&quot;') + '" style="text-decoration: underline; background: none; border: none; color: #D6202E; cursor: pointer; font-size: 12px;">Remove</button>' : '';
+        return '<tr>' +
+          '<td>' + p.rank + '</td>' +
+          '<td>' + p.name + '</td>' +
+          '<td class="amt">$' + raised.toLocaleString() + '</td>' +
+          '<td>$' + p.goal.toLocaleString() + '</td>' +
+          '<td>' + pPct + '%</td>' +
+          '<td>' + supporters.length + '</td>' +
+          '<td>' + viewCell + '</td>' +
+          '<td>' + removeCell + '</td>' +
+          '</tr>';
+      }).join('');
+
+      var teamDonations = liveDonations ? liveDonations.filter(function (d) { return d.team === t.name; }) : [];
+      teamDonations.sort(function (a, b) { return Number(b.amount || 0) - Number(a.amount || 0); });
+      var playerOptions = '<option value="">Unassigned</option>' +
+        t.players.map(function (p) { return '<option value="' + p.name.replace(/"/g, '&quot;') + '">' + p.name + '</option>'; }).join('');
+      var donorRows = teamDonations.map(function (d) {
+        var donorName = ((d.donorFirst || '') + ' ' + (d.donorLast || '')).trim() || 'Anonymous';
+        var isKnownPlayer = t.players.some(function (p) { return p.name === d.player; });
+        var rowStyle = (!d.player || !isKnownPlayer) ? ' style="background: #FFF7E8;"' : '';
+        var opts = playerOptions;
+        if (d.player && !isKnownPlayer) {
+          opts += '<option value="' + d.player.replace(/"/g, '&quot;') + '" selected>' + d.player + ' (not on roster)</option>';
+        } else {
+          opts = opts.replace('value="' + (d.player || '').replace(/"/g, '&quot;') + '"', 'value="' + (d.player || '').replace(/"/g, '&quot;') + '" selected');
+        }
+        var select = '<select class="assign-donation-select" data-row-index="' + d.rowIndex + '" style="padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; font-size: 12px;">' + opts + '</select>';
+        return '<tr' + rowStyle + '>' +
+          '<td>' + donorName + '</td>' +
+          '<td>' + select + '</td>' +
+          '<td class="amt">$' + Number(d.amount || 0).toLocaleString() + '</td>' +
+          '<td>' + formatTimestamp(d.timestamp) + '</td>' +
+          '</tr>';
+      }).join('');
+      if (!liveDonations) {
+        donorRows = '<tr><td colspan="4" style="color: var(--ink-soft); text-align: center;">Connect your Google Sheet to see real donations here.</td></tr>';
+      } else if (teamDonations.length === 0) {
+        donorRows = '<tr><td colspan="4" style="color: var(--ink-soft); text-align: center;">No donations yet.</td></tr>';
+      }
+
+      var joinLink = window.location.origin + window.location.pathname.replace('admin.html', '') + 'join.html?team=' + t.key;
+      var teamPageFile = 'team.html?team=' + t.key;
+
+      return '' +
+        '<div id="team-' + t.key + '" style="margin-top: 56px; padding-top: 8px; border-top: 2px solid var(--line); --team-primary: ' + (t.primary || '#1E6B8F') + '; --team-secondary: ' + (t.secondary || '#E8734A') + ';">' +
+          '<div class="admin-section-title" style="margin-top: 20px; display: flex; align-items: center; gap: 12px;">' + (t.logo ? '<img src="' + t.logo + '" style="height: 36px; border-radius: 4px;">' : '') + t.name + '</div>' +
+          '<div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">' +
+            '<label style="font-size: 13px; color: var(--ink-soft);">Fundraiser end date:</label>' +
+            '<input type="date" class="team-end-date-input" data-team-key="' + t.key + '" value="' + (t.endDate || '') + '" style="padding: 8px 10px; border: 1px solid var(--line); border-radius: 4px; font-size: 13px;">' +
+            '<button class="btn btn-team-red team-end-date-save" data-team-key="' + t.key + '" style="width: auto; padding: 8px 14px; font-size: 12px;">Save</button>' +
+          '</div>' +
+          '<div class="link-box" style="max-width: 520px;">' +
+            '<span>' + joinLink + '</span>' +
+            '<button class="copy-btn team-join-link-copy" data-link="' + joinLink + '">Copy Link</button>' +
+          '</div>' +
+          '<a href="' + teamPageFile + '" class="btn btn-team-red" style="display: inline-block; width: auto; padding: 10px 18px; margin-bottom: 18px; text-decoration: none;">Go to Team Fundraiser Page</a>' +
+          '<div class="admin-stat-grid" style="grid-template-columns: repeat(5, 1fr);">' +
+            '<div class="admin-stat-card"><div class="num">$' + t.totalRaised.toLocaleString() + '</div><div class="lbl">Raised</div></div>' +
+            '<div class="admin-stat-card"><div class="num">$' + Math.round(t.totalRaised * TAKE_RATE).toLocaleString() + '</div><div class="lbl">Your Take (5%)</div></div>' +
+            '<div class="admin-stat-card"><div class="num">$' + t.goal.toLocaleString() + '</div><div class="lbl">Goal</div></div>' +
+            '<div class="admin-stat-card"><div class="num">' + pct + '%</div><div class="lbl">Of Goal</div></div>' +
+            '<div class="admin-stat-card"><div class="num">$' + avgDonation + '</div><div class="lbl">Avg Donation</div></div>' +
+          '</div>' +
+          '<div style="font-size: 13px; color: var(--ink-soft); margin: 4px 0 18px;">' + t.players.length + ' players &middot; ' + t.totalDonations + ' donations' + '</div>' +
+          '<div class="admin-table-wrap">' +
+            '<table class="admin-table">' +
+              '<thead><tr><th>Rank</th><th>Player</th><th>Raised</th><th>Goal</th><th>% of Goal</th><th>Donations</th><th></th><th></th></tr></thead>' +
+              '<tbody>' + rosterRows + '</tbody>' +
+            '</table>' +
+          '</div>' +
+          '<div style="font-size: 13px; color: var(--ink-soft); margin: 24px 0 12px;">All donors for ' + t.name + ' — rows highlighted in yellow need a player assigned</div>' +
+          '<div class="admin-table-wrap">' +
+            '<div class="admin-table-scroll">' +
+              '<table class="admin-table">' +
+                '<thead><tr><th>Donor</th><th>Assigned to</th><th>Amount</th><th>When</th></tr></thead>' +
+                '<tbody>' + donorRows + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }).join('');
+
+    document.getElementById('teamSections').innerHTML = sectionsHtml;
+
+    document.querySelectorAll('.team-remove-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var key = btn.dataset.teamKey;
+        var name = btn.dataset.teamName;
+        var typed = prompt('This will remove "' + name + '" from your active teams.\n\nIt\'s not gone for good — it moves to a backup you can restore from at any time.\n\nType the team name exactly to confirm: ' + name);
+        if (typed === null) return; // cancelled
+        if (typed.trim() !== name) {
+          alert('That didn\'t match — nothing was removed.');
+          return;
+        }
+        var sheetsUrl = document.getElementById('sheetsUrlInput').value.trim();
+        if (!sheetsUrl) {
+          alert('Connect your Google Sheet first (the box near the top) to remove teams.');
+          return;
+        }
+        btn.textContent = 'Removing…';
+        btn.disabled = true;
+        fetch(sheetsUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ type: 'remove_team', key: key, secret: ADMIN_SHEETS_SECRET })
+        })
+          .then(function () {
+            TEAMS = TEAMS.filter(function (t) { return t.key !== key; });
+            renderDashboard();
+            loadArchivedTeams(sheetsUrl);
+          })
+          .catch(function () {
+            alert('Could not remove the team — check your Google Sheet connection.');
+            btn.textContent = 'Remove';
+            btn.disabled = false;
+          });
+      });
+    });
+
+    document.querySelectorAll('.assign-donation-select').forEach(function (select) {
+      select.addEventListener('change', function () {
+        var sheetsUrl = document.getElementById('sheetsUrlInput').value.trim();
+        if (!sheetsUrl) {
+          alert('Connect your Google Sheet first (the box near the top) to assign players.');
+          return;
+        }
+        var rowIndex = select.dataset.rowIndex;
+        var player = select.value;
+        select.disabled = true;
+        fetch(sheetsUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ type: 'assign_donation_player', rowIndex: Number(rowIndex), player: player, secret: ADMIN_SHEETS_SECRET })
+        })
+          .then(function () { loadLiveData(sheetsUrl); })
+          .catch(function () {
+            alert('Could not update that donation — check your Google Sheet connection.');
+            select.disabled = false;
+          });
+      });
+    });
+
+    document.querySelectorAll('.team-join-link-copy').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var text = btn.dataset.link;
+        function showCopied() {
+          btn.textContent = 'Copied!';
+          btn.classList.add('copied');
+          setTimeout(function () { btn.textContent = 'Copy Link'; btn.classList.remove('copied'); }, 1800);
+        }
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(text).then(showCopied).catch(showCopied);
+        } else {
+          showCopied();
+        }
+      });
+    });
+
+    document.querySelectorAll('.player-remove-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var key = btn.dataset.playerKey;
+        var name = btn.dataset.playerName;
+        if (!confirm('Remove "' + name + '"? Their donations stay in your Sheet, but they\'ll no longer show as an active player.')) {
+          return;
+        }
+        var sheetsUrl = document.getElementById('sheetsUrlInput').value.trim();
+        if (!sheetsUrl) {
+          alert('Connect your Google Sheet first (the box near the top) to remove players.');
+          return;
+        }
+        btn.textContent = 'Removing…';
+        btn.disabled = true;
+        fetch(sheetsUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ type: 'remove_player', key: key, secret: ADMIN_SHEETS_SECRET })
+        })
+          .then(function () { loadLiveData(sheetsUrl); })
+          .catch(function () {
+            alert('Could not remove "' + name + '" — check your Google Sheet connection.');
+            btn.textContent = 'Remove';
+            btn.disabled = false;
+          });
+      });
+    });
+
+    document.querySelectorAll('.team-end-date-save').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var key = btn.dataset.teamKey;
+        var input = document.querySelector('.team-end-date-input[data-team-key="' + key + '"]');
+        var endDate = input.value;
+        var sheetsUrl = document.getElementById('sheetsUrlInput').value.trim();
+        if (!sheetsUrl) {
+          alert('Connect your Google Sheet first (the box near the top) to save end dates.');
+          return;
+        }
+        if (!endDate) {
+          alert('Pick a date first.');
+          return;
+        }
+        var original = btn.textContent;
+        btn.textContent = 'Saving…';
+        btn.disabled = true;
+        fetch(sheetsUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ type: 'update_team_end_date', key: key, endDate: endDate, secret: ADMIN_SHEETS_SECRET })
+        })
+          .then(function () {
+            // Don't trust the POST alone — re-read it back from the Sheet to confirm it actually stuck.
+            return fetch(sheetsUrl + '?type=teams');
+          })
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            var remote = (data.teams || []).find(function (t) { return t.key === key; });
+            if (remote && remote.endDate === endDate) {
+              var team = TEAMS.find(function (t) { return t.key === key; });
+              if (team) team.endDate = endDate;
+              btn.textContent = 'Saved!';
+            } else {
+              btn.textContent = original;
+              alert('The Sheet did not actually save this. This usually means your Apps Script code needs to be redeployed as a NEW VERSION — in the Apps Script editor: Deploy → Manage deployments → click the pencil icon → set Version to "New version" → Deploy. Then try again.');
+            }
+            setTimeout(function () { btn.disabled = false; }, 300);
+          })
+          .catch(function () {
+            alert('Could not save — check your Google Sheet connection.');
+            btn.textContent = original;
+            btn.disabled = false;
+          });
+      });
+    });
+  }
+</script>
+
+</body>
+</html>

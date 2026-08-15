@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team Fundraiser — ScoreMore</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner" style="justify-content: flex-start;">
+    <a href="index.html" style="text-decoration: none;">
+      <div class="logo">Score<span>More</span><div class="tagline">ScoreMore - LoseLess</div></div>
+    </a>
+  </div>
+</nav>
+
+<section class="team-banner">
+  <div class="countdown-badge" id="countdown">-- days left</div>
+  <div class="wrap">
+    <div class="school-header">
+      <img id="teamLogoImg" class="school-logo-big" style="display: none;" alt="Team logo">
+      <div>
+        <h1 id="teamNameHeading">Loading team&hellip;</h1>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width: 0%;"></div></div>
+    <div class="progress-stats">
+      <span><b id="raisedAmt">$0</b> raised</span>
+      <span>Goal: <b id="goalAmt">$0</b></span>
+    </div>
+  </div>
+</section>
+
+<section class="fund-layout wrap">
+
+  <div class="fund-col">
+    <h2>What this is for</h2>
+    <div class="info-block">
+      <p id="forText">This team is raising money this season for gear, travel, and equipment.</p>
+      <p>Every player on the roster has their own fundraising page. Giving to a specific player counts toward their personal goal and the team total shown above.</p>
+      <p>No account is needed to give — pick a player, choose an amount, and you're done in under a minute.</p>
+    </div>
+  </div>
+
+  <div class="fund-col">
+    <h2>Top fundraisers</h2>
+    <div class="leaderboard-scroll" id="leaderboardList">
+      <div style="padding: 16px; font-size: 13px; color: var(--ink-soft);">Loading roster&hellip;</div>
+    </div>
+  </div>
+
+  <div class="fund-col">
+    <h2>Top donors</h2>
+    <div class="leaderboard-scroll" id="donorsList">
+      <div style="padding: 16px; font-size: 13px; color: var(--ink-soft);">Loading donors&hellip;</div>
+    </div>
+  </div>
+
+</section>
+
+<footer>
+  <div class="footer-contact">
+    <span>ScoreMore</span>
+    <a href="mailto:maxdraper21@gmail.com">maxdraper21@gmail.com</a>
+    <a href="tel:19492881245">949-288-1245</a>
+    <span>Rancho Santa Margarita, CA</span>
+  </div>
+  ScoreMore - LoseLess
+</footer>
+
+<script src="branding.js"></script>
+<script>
+  // Paste your Google Sheets Web App URL here once it's deployed (see SHEETS-SETUP.md).
+  var SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbw5yyVcUzHe_iqu5ZrejsvZhxZhG5WNion6SE-1cjXsD_k9UUqu-wk_HUO1FR4mjK5Oew/exec';
+
+  var params = new URLSearchParams(window.location.search);
+  var teamKey = params.get('team') || '';
+
+  scoremoreLoadBranding(teamKey, SHEETS_WEBHOOK_URL);
+
+  if (!teamKey) {
+    document.getElementById('teamNameHeading').textContent = 'No team specified';
+  } else if (!SHEETS_WEBHOOK_URL) {
+    document.getElementById('teamNameHeading').textContent = 'Not connected yet';
+    document.getElementById('leaderboardList').innerHTML = '<div style="padding: 16px; font-size: 13px; color: var(--ink-soft);">This page needs a Google Sheet connected to show real data. See SHEETS-SETUP.md.</div>';
+    document.getElementById('donorsList').innerHTML = '';
+  } else {
+    loadTeamPage();
+  }
+
+  function loadTeamPage() {
+    var team = null;
+    var players = [];
+    var donations = [];
+
+    fetch(SHEETS_WEBHOOK_URL + '?type=teams')
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        team = (data.teams || []).find(function (t) { return t.key === teamKey; });
+        if (!team) {
+          document.getElementById('teamNameHeading').textContent = 'Team not found';
+          throw new Error('team not found');
+        }
+        document.getElementById('teamNameHeading').textContent = team.name + ' Fundraiser';
+        if (team.logo) {
+          var logoImg = document.getElementById('teamLogoImg');
+          logoImg.src = team.logo;
+          logoImg.style.display = 'inline-block';
+        }
+        document.getElementById('goalAmt').textContent = '$' + Number(team.goal || 0).toLocaleString();
+        document.title = team.name + ' — ScoreMore';
+
+        if (team.endDate) {
+          var end = new Date(team.endDate + 'T23:59:59');
+          var now = new Date();
+          var diff = Math.ceil((end - now) / 86400000);
+          document.getElementById('countdown').textContent = (diff > 0 ? diff : 0) + ' days left';
+        } else {
+          document.getElementById('countdown').style.display = 'none';
+        }
+
+        return fetch(SHEETS_WEBHOOK_URL + '?type=players');
+      })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        players = (data.players || []).filter(function (p) { return p.team === teamKey; });
+        return fetch(SHEETS_WEBHOOK_URL + '?type=donations_public');
+      })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        donations = (data.donations || []).filter(function (d) { return d.team === team.name; });
+
+        var totalRaised = donations.reduce(function (sum, d) { return sum + Number(d.amount || 0); }, 0);
+        document.getElementById('raisedAmt').textContent = '$' + totalRaised.toLocaleString();
+        var pct = team.goal ? Math.round((totalRaised / team.goal) * 100) : 0;
+        document.getElementById('progressFill').style.width = Math.min(100, pct) + '%';
+
+        var ranked = players.map(function (p) {
+          var raised = donations.filter(function (d) { return d.player === p.name; })
+            .reduce(function (sum, d) { return sum + Number(d.amount || 0); }, 0);
+          return { name: p.name, raised: raised };
+        }).sort(function (a, b) { return b.raised - a.raised; });
+
+        var leaderboardHtml = ranked.map(function (p, i) {
+          return '<a href="player.html?player=' + encodeURIComponent(p.name) + '&team=' + encodeURIComponent(teamKey) + '" class="leaderboard-row">' +
+            '<span class="lb-rank">' + (i + 1) + '</span>' +
+            '<span class="lb-name">' + p.name + '</span>' +
+            '<span class="lb-amt">$' + p.raised.toLocaleString() + '</span>' +
+            '</a>';
+        }).join('');
+        document.getElementById('leaderboardList').innerHTML = leaderboardHtml || '<div style="padding: 16px; font-size: 13px; color: var(--ink-soft);">No players yet.</div>';
+
+        var sortedDonations = donations.slice().sort(function (a, b) { return Number(b.amount || 0) - Number(a.amount || 0); }).slice(0, 8);
+        var donorsHtml = sortedDonations.map(function (d, i) {
+          var name = d.publicName ? (((d.donorFirst || '') + ' ' + (d.donorLast || '')).trim() || 'Anonymous') : 'Anonymous';
+          return '<div class="leaderboard-row">' +
+            '<span class="lb-rank">' + (i + 1) + '</span>' +
+            '<span class="lb-name">' + name + '</span>' +
+            '<span class="lb-amt">$' + Number(d.amount || 0).toLocaleString() + '</span>' +
+            '</div>';
+        }).join('');
+        document.getElementById('donorsList').innerHTML = donorsHtml || '<div style="padding: 16px; font-size: 13px; color: var(--ink-soft);">No donations yet.</div>';
+      })
+      .catch(function (err) {
+        console.error(err);
+      });
+  }
+</script>
+
+</body>
+</html>

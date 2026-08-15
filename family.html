@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add Your Family — ScoreMore</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner" style="justify-content: flex-start;">
+    <a href="index.html" style="text-decoration: none;">
+      <div class="logo">Score<span>More</span><div class="tagline">ScoreMore - LoseLess</div></div>
+    </a>
+  </div>
+</nav>
+
+<section class="section" style="padding-top: 48px; padding-bottom: 60px;">
+  <div class="form-card" style="max-width: 680px;">
+    <a href="javascript:history.back()" class="back-link">&larr; Back</a>
+
+    <div class="step-tracker">
+      <div class="step-tracker-item active" data-step="1">
+        <div class="step-tracker-line"></div>
+        <div class="step-tracker-circle">1</div>
+        <div class="step-tracker-label">Family</div>
+      </div>
+      <div class="step-tracker-item" data-step="2">
+        <div class="step-tracker-line"></div>
+        <div class="step-tracker-circle">2</div>
+        <div class="step-tracker-label">Emails</div>
+      </div>
+      <div class="step-tracker-item" data-step="3">
+        <div class="step-tracker-line"></div>
+        <div class="step-tracker-circle">3</div>
+        <div class="step-tracker-label">Share</div>
+      </div>
+      <div class="step-tracker-item" data-step="4">
+        <div class="step-tracker-line"></div>
+        <div class="step-tracker-circle">4</div>
+        <div class="step-tracker-label">Complete</div>
+      </div>
+    </div>
+
+    <div class="donate-eyebrow">Step 1 of 4</div>
+    <h2 class="section-title" style="font-size: 28px; margin-bottom: 6px;" id="pageTitle">Add Your Family</h2>
+    <p class="section-sub" style="margin-bottom: 8px;">You and your parent/guardian are automatically added as the owners of this fundraiser. Add 3 more family members to finish this step — an email is required for each.</p>
+
+    <div class="field-label">Owners</div>
+    <div class="family-row owner-row">
+      <div class="family-row-top">
+        <div>
+          <div class="family-row-name" id="ownerPlayerName">You</div>
+          <div class="family-row-relation">Player</div>
+        </div>
+        <div class="owner-badge">Owner</div>
+      </div>
+    </div>
+    <div class="family-row owner-row">
+      <div class="family-row-top">
+        <div>
+          <div class="family-row-name" id="ownerGuardianName">Guardian</div>
+          <div class="family-row-relation" id="ownerGuardianRelation">Guardian</div>
+        </div>
+        <div class="owner-badge">Owner</div>
+      </div>
+    </div>
+
+    <div class="field-label">Add 3 more family members</div>
+    <div id="familyEditableRows"></div>
+    <p style="font-size: 12px; color: var(--ink-soft); margin-top: -2px;">You can only add one Mother and one Father total, and up to 2 Guardians. Grandmas and Grandpas have no limit.</p>
+
+    <button class="btn btn-team-red" id="nextBtn" style="margin-top: 22px; opacity: 0.5; cursor: not-allowed;" disabled>Continue to Step 2</button>
+    <div class="form-note">This is a working demo — you can't move on until all 5 family members are filled out correctly.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-contact">
+    <span>ScoreMore</span>
+    <a href="mailto:maxdraper21@gmail.com">maxdraper21@gmail.com</a>
+    <a href="tel:19492881245">949-288-1245</a>
+    <span>Rancho Santa Margarita, CA</span>
+  </div>
+  ScoreMore - LoseLess
+</footer>
+
+<script src="branding.js"></script>
+<script>
+  // Paste your Google Sheets Web App URL here once it's deployed (see SHEETS-SETUP.md).
+  // Contact submissions silently no-op until this is set — nothing breaks in the meantime.
+  var SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbw5yyVcUzHe_iqu5ZrejsvZhxZhG5WNion6SE-1cjXsD_k9UUqu-wk_HUO1FR4mjK5Oew/exec';
+
+  var params = new URLSearchParams(window.location.search);
+  var first = params.get('first') || '';
+  var last = params.get('last') || '';
+  var gname = params.get('gname') || 'Your Guardian';
+  var grel = params.get('grel') || 'Guardian';
+  var teamKey = params.get('team') || '';
+  scoremoreLoadBranding(teamKey, SHEETS_WEBHOOK_URL);
+
+  var TEAM_SLUGS = {};
+  var playerName = (first + ' ' + last).trim();
+  var playerSlug = playerName ? playerName.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-') : '';
+  var playerLink = 'scoremore.com/' + (TEAM_SLUGS[teamKey] || teamKey || 'team') + '/' + playerSlug;
+
+  document.getElementById('ownerPlayerName').textContent = (first + ' ' + last).trim() + ' (You)';
+
+  var relMap = { Mother: 'Mother', Father: 'Father', Guardian: 'Guardian', Other: 'Guardian' };
+  var ownerGuardianCategory = relMap[grel] || null;
+  document.getElementById('ownerGuardianName').textContent = gname;
+  document.getElementById('ownerGuardianRelation').textContent = grel;
+
+  var CAPS = { Mother: 1, Father: 1, Guardian: 2 };
+  var RELATIONS = ['Mother', 'Father', 'Guardian', 'Grandma', 'Grandpa'];
+
+  function isValidName(v) { return /^[A-Za-z][A-Za-z\s'-]*$/.test(v.trim()); }
+  function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }
+
+  // Build 3 editable rows
+  var container = document.getElementById('familyEditableRows');
+  for (var i = 1; i <= 3; i++) {
+    var row = document.createElement('div');
+    row.className = 'family-row';
+    row.innerHTML =
+      '<div class="name-row">' +
+        '<div class="field" style="margin-bottom: 0;">' +
+          '<label for="famName' + i + '">Full name</label>' +
+          '<input type="text" id="famName' + i + '" placeholder="Full name">' +
+        '</div>' +
+        '<div class="field" style="margin-bottom: 0;">' +
+          '<label for="famRel' + i + '">Relationship</label>' +
+          '<select id="famRel' + i + '">' +
+            '<option value="">Select...</option>' +
+            RELATIONS.map(function (r) { return '<option value="' + r + '">' + r + '</option>'; }).join('') +
+          '</select>' +
+        '</div>' +
+      '</div>' +
+      '<div class="field" style="margin-top: 14px;">' +
+        '<label for="famEmail' + i + '">Email</label>' +
+        '<input type="email" id="famEmail' + i + '" placeholder="name@email.com">' +
+      '</div>';
+    container.appendChild(row);
+  }
+
+  var nameEls = [document.getElementById('famName1'), document.getElementById('famName2'), document.getElementById('famName3')];
+  var relEls = [document.getElementById('famRel1'), document.getElementById('famRel2'), document.getElementById('famRel3')];
+  var emailEls = [document.getElementById('famEmail1'), document.getElementById('famEmail2'), document.getElementById('famEmail3')];
+
+  function currentCounts(excludeIndex) {
+    var counts = { Mother: 0, Father: 0, Guardian: 0 };
+    if (ownerGuardianCategory && counts.hasOwnProperty(ownerGuardianCategory)) {
+      counts[ownerGuardianCategory]++;
+    }
+    relEls.forEach(function (el, idx) {
+      if (idx === excludeIndex) return;
+      var v = el.value;
+      if (v && counts.hasOwnProperty(v)) counts[v]++;
+    });
+    return counts;
+  }
+
+  function refreshOptions() {
+    relEls.forEach(function (el, idx) {
+      var counts = currentCounts(idx);
+      Array.prototype.forEach.call(el.options, function (opt) {
+        if (!opt.value) return;
+        var cap = CAPS[opt.value];
+        var atCap = cap !== undefined && counts[opt.value] >= cap;
+        var isCurrent = el.value === opt.value;
+        opt.disabled = atCap && !isCurrent;
+      });
+    });
+  }
+
+  function checkComplete() {
+    var allValid = true;
+    nameEls.forEach(function (el, idx) {
+      var nameOk = isValidName(el.value);
+      var relOk = relEls[idx].value !== '';
+      var emailOk = isValidEmail(emailEls[idx].value);
+      if (!nameOk || !relOk || !emailOk) allValid = false;
+    });
+    var nextBtn = document.getElementById('nextBtn');
+    if (allValid) {
+      nextBtn.disabled = false;
+      nextBtn.style.opacity = '1';
+      nextBtn.style.cursor = 'pointer';
+    } else {
+      nextBtn.disabled = true;
+      nextBtn.style.opacity = '0.5';
+      nextBtn.style.cursor = 'not-allowed';
+    }
+  }
+
+  nameEls.concat(emailEls).forEach(function (el) {
+    el.addEventListener('input', function () {
+      this.classList.remove('field-invalid');
+      checkComplete();
+    });
+  });
+  relEls.forEach(function (el) {
+    el.addEventListener('change', function () {
+      this.classList.remove('field-invalid');
+      refreshOptions();
+      checkComplete();
+    });
+  });
+
+  refreshOptions();
+
+  document.getElementById('nextBtn').addEventListener('click', function () {
+    if (this.disabled) return;
+    var firstInvalid = null;
+    nameEls.forEach(function (el, idx) {
+      if (!isValidName(el.value)) { el.classList.add('field-invalid'); if (!firstInvalid) firstInvalid = el; }
+      if (relEls[idx].value === '') { relEls[idx].classList.add('field-invalid'); if (!firstInvalid) firstInvalid = relEls[idx]; }
+      if (!isValidEmail(emailEls[idx].value)) { emailEls[idx].classList.add('field-invalid'); if (!firstInvalid) firstInvalid = emailEls[idx]; }
+    });
+    if (firstInvalid) {
+      alert('Please make sure every family member is filled out correctly before continuing.');
+      firstInvalid.focus();
+      return;
+    }
+
+    var contacts = nameEls.map(function (el, idx) {
+      return {
+        name: el.value.trim(),
+        email: emailEls[idx].value.trim(),
+        relationship: relEls[idx].value,
+        player: playerName,
+        team: teamKey,
+        playerLink: playerLink
+      };
+    });
+
+    function proceed() {
+      var qs = new URLSearchParams(window.location.search);
+      window.location.href = 'step2.html?' + qs.toString();
+    }
+
+    if (SHEETS_WEBHOOK_URL) {
+      fetch(SHEETS_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ type: 'contact_batch', contacts: contacts })
+      }).then(proceed).catch(proceed);
+    } else {
+      proceed();
+    }
+  });
+</script>
+
+</body>
+</html>

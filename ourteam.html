@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our team — ScoreMore</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="logo">Score<span>More</span><div class="tagline">ScoreMore - LoseLess</div></div>
+    <button class="nav-hamburger" id="navHamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="appointment.html">Schedule an appointment</a>
+      <a href="stats.html">Stats and reviews</a>
+      <a href="ourteam.html">Our team</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero" style="padding: 56px 24px 40px;">
+  <div class="hero-inner">
+    <h1 style="font-size: 42px;">Our team</h1>
+    <p>The people behind ScoreMore.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2 style="font-size: 22px; margin-bottom: 4px; color: var(--blue-deep);">Co-Founders</h2>
+    <div class="member-grid" style="grid-template-columns: repeat(2, 1fr); max-width: 700px;">
+      <div class="member-card">
+        <div class="member-avatar"><img src="images/sarah-final.png" alt="Sarah Draper" style="transform: scale(1.12);"></div>
+        <div class="member-name">Sarah Draper</div>
+        <div class="member-role">Co-Founder</div>
+        <div class="member-bio">Sarah has spent more than 15 years running school events for her kids — founding a Jog-a-Thon, Carnival, Ability Awareness Day, and Science Fair from scratch at their elementary school, plus eight-plus years serving as PTA and Booster Club President, all as volunteer work. Along the way, she saw firsthand how much of a fundraiser's proceeds these companies were taking for themselves. Now that most of her kids — including her son Max — have graduated, she's teamed up with him to build a fundraising platform that lets teams keep more of what they raise.</div>
+        <div class="member-contact">
+          <a href="tel:19492947209">949-294-7209</a>
+          <a href="mailto:swdraper21@gmail.com">swdraper21@gmail.com</a>
+        </div>
+      </div>
+      <div class="member-card">
+        <div class="member-avatar"><img src="images/max-final.png" alt="Max Draper" style="transform: scale(1.12);"></div>
+        <div class="member-name">Max Draper</div>
+        <div class="member-role">Co-Founder</div>
+        <div class="member-bio">Max is currently a student at Brigham Young University in Provo, Utah. Having been part of numerous high school sports teams and fundraisers himself, he and his mom were consistently surprised by how much of each fundraiser's proceeds went to the platform running it rather than the team. That frustration became the idea behind ScoreMore — a fundraising platform built to be more effective and easier to use than the alternatives, while taking the smallest cut in the industry. Max spent his summer building the site and the business from the ground up, with the goal of bringing ScoreMore to schools starting in fall 2026.</div>
+        <div class="member-contact">
+          <a href="tel:19492881245">949-288-1245</a>
+          <a href="mailto:maxdraper21@gmail.com">maxdraper21@gmail.com</a>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="font-size: 22px; margin: 48px 0 4px; color: var(--blue-deep);">Team</h2>
+    <div class="member-grid" style="grid-template-columns: repeat(2, 1fr); max-width: 700px;">
+      <div class="member-card">
+        <div class="member-avatar"><img src="images/nathan-final.png" alt="Nathan Draper" style="transform: scale(1.12);"></div>
+        <div class="member-name">Nathan Draper</div>
+        <div class="member-role">Employee</div>
+        <div class="member-bio">Nathan is a student at Brigham Young University in Provo, Utah, and is Max's brother and Sarah's son. Having played both basketball and volleyball, he's seen the fundraising side of team sports from more than one angle, giving him a real sense of what different programs actually need to succeed. That perspective is exactly what he brings to helping ScoreMore reach more schools.</div>
+        <div class="member-contact">
+          <a href="tel:19496320235">949-632-0235</a>
+          <a href="mailto:nwdraper81@gmail.com">nwdraper81@gmail.com</a>
+        </div>
+      </div>
+      <div class="member-card">
+        <div class="member-avatar"><img src="images/kyra-final.png" alt="Kyra Leigh"></div>
+        <div class="member-name">Kyra Leigh</div>
+        <div class="member-role">Employee</div>
+        <div class="member-bio">Kyra is a student at the University of Colorado Boulder, majoring in elementary education — a natural fit for someone who's always been drawn to helping schools and the students in them. She played hockey throughout high school and was part of countless team fundraisers herself, giving her firsthand experience with exactly what ScoreMore is trying to improve. She joined the team to help bring the platform to more schools.</div>
+        <div class="member-contact">
+          <a href="tel:14083489288">408-348-9288</a>
+          <a href="mailto:kyranleigh85@gmail.com">kyranleigh85@gmail.com</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-contact">
+    <span>ScoreMore</span>
+    <a href="mailto:maxdraper21@gmail.com">maxdraper21@gmail.com</a>
+    <a href="tel:19492881245">949-288-1245</a>
+    <span>Rancho Santa Margarita, CA</span>
+  </div>
+  ScoreMore - LoseLess
+</footer>
+
+<script>
+  var navHamburger = document.getElementById('navHamburger');
+  var navLinks = document.getElementById('navLinks');
+  if (navHamburger && navLinks) {
+    navHamburger.addEventListener('click', function () {
+      navLinks.classList.toggle('open');
+    });
+  }
+</script>
+
+</body>
+</html>

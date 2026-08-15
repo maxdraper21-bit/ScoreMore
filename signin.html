@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In — ScoreMore</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner" style="justify-content: flex-start;">
+    <a href="index.html" style="text-decoration: none;">
+      <div class="logo">Score<span>More</span><div class="tagline">ScoreMore - LoseLess</div></div>
+    </a>
+  </div>
+</nav>
+
+<section class="section" style="padding-top: 56px;">
+  <div class="form-card" style="max-width: 460px;">
+    <a href="javascript:history.back()" class="back-link">&larr; Back</a>
+    <div class="donate-eyebrow" id="teamEyebrow">ScoreMore Athletics</div>
+    <h2 class="section-title" style="font-size: 26px; margin-bottom: 6px;">Sign In</h2>
+    <p class="section-sub" style="margin-bottom: 8px;">Log in to manage your fundraising page.</p>
+
+    <div class="field">
+      <label for="signinEmail">Email</label>
+      <input type="email" id="signinEmail" placeholder="you@email.com">
+    </div>
+    <div class="field">
+      <label for="signinPassword">Password</label>
+      <input type="password" id="signinPassword" placeholder="Your password">
+    </div>
+
+    <button class="btn btn-team-red" id="signinBtn" style="margin-top: 6px;">Sign In</button>
+    <div class="form-note">This is a working demo — accounts aren't stored yet. Don't have one? <a href="#" id="createInstead" class="terms-link" style="text-decoration: underline;">Create an account instead.</a></div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-contact">
+    <span>ScoreMore</span>
+    <a href="mailto:maxdraper21@gmail.com">maxdraper21@gmail.com</a>
+    <a href="tel:19492881245">949-288-1245</a>
+    <span>Rancho Santa Margarita, CA</span>
+  </div>
+  ScoreMore - LoseLess
+</footer>
+
+<script src="branding.js"></script>
+<script>
+  // Paste your Google Sheets Web App URL here once it's deployed (see SHEETS-SETUP.md).
+  var SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbw5yyVcUzHe_iqu5ZrejsvZhxZhG5WNion6SE-1cjXsD_k9UUqu-wk_HUO1FR4mjK5Oew/exec';
+
+  var TEAM_NAMES = {};
+  var params = new URLSearchParams(window.location.search);
+  var teamKey = params.get('team') || '';
+  var teamName = TEAM_NAMES[teamKey] || 'ScoreMore Athletics';
+  document.getElementById('teamEyebrow').textContent = teamName;
+  document.getElementById('createInstead').href = 'signup.html?team=' + encodeURIComponent(teamKey);
+
+  scoremoreLoadBranding(teamKey, SHEETS_WEBHOOK_URL);
+
+  if (SHEETS_WEBHOOK_URL) {
+    fetch(SHEETS_WEBHOOK_URL + '?type=teams')
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        var match = (data.teams || []).find(function (t) { return t.key === teamKey; });
+        if (match) document.getElementById('teamEyebrow').textContent = match.name;
+      })
+      .catch(function () { /* keep fallback */ });
+  }
+
+  function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }
+
+  ['signinEmail', 'signinPassword'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', function () { this.classList.remove('field-invalid'); });
+  });
+
+  document.getElementById('signinBtn').addEventListener('click', function () {
+    var emailEl = document.getElementById('signinEmail');
+    var passEl = document.getElementById('signinPassword');
+    var emailOk = isValidEmail(emailEl.value);
+    var passOk = passEl.value.length > 0;
+    if (!emailOk) emailEl.classList.add('field-invalid');
+    if (!passOk) passEl.classList.add('field-invalid');
+    if (!emailOk || !passOk) {
+      alert('Please enter a valid email and password.');
+      return;
+    }
+    alert('This is a demo — sign-in isn\'t connected to a real database yet.');
+  });
+</script>
+
+</body>
+</html>

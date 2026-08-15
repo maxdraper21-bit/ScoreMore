@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stats and reviews — ScoreMore</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 32px; }
+  .stat-card { border: 1px solid var(--line); background: var(--card); border-radius: 6px; padding: 26px; text-align: center; }
+  .stat-card .num { font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--blue-deep); }
+  .stat-card .lbl { font-size: 13px; color: var(--ink-soft); margin-top: 6px; }
+  @media (max-width: 720px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  }
+  @media (max-width: 480px) {
+    .stat-grid { grid-template-columns: 1fr !important; }
+  }
+  .team-row { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .team-row .name { font-weight: 600; font-size: 15px; }
+  .team-row .sport { font-size: 13px; color: var(--ink-soft); }
+  .team-row .amt { font-family: var(--mono); font-weight: 700; color: var(--blue-deep); }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="logo">Score<span>More</span><div class="tagline">ScoreMore - LoseLess</div></div>
+    <button class="nav-hamburger" id="navHamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="appointment.html">Schedule an appointment</a>
+      <a href="stats.html">Stats and reviews</a>
+      <a href="ourteam.html">Our team</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero" style="padding: 56px 24px 40px;">
+  <div class="hero-inner">
+    <h1 style="font-size: 42px;">Stats and reviews</h1>
+    <p>A look at what teams have raised with ScoreMore, and what they've said about it.</p>
+  </div>
+</section>
+
+<section class="section" style="padding-top: 0;">
+  <div class="wrap">
+    <div class="stat-grid">
+      <div class="stat-card" style="border: 2px solid var(--yellow-dark);">
+        <div class="num" style="color: var(--yellow-dark);">5%</div>
+        <div class="lbl">Our fee — vs. 10&ndash;50% elsewhere</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">&lt;12 Hours</div>
+        <div class="lbl">Response time</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">100%</div>
+        <div class="lbl">Managed for you, start to finish</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">$0</div>
+        <div class="lbl">Upfront cost to get started</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">0 hrs</div>
+        <div class="lbl">Time required from your staff</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">Weekly</div>
+        <div class="lbl">Progress reports, automatically</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--
+<section class="section" style="padding-top: 0;">
+  <div class="wrap">
+    <div class="section-title" style="font-size: 26px;">Live fundraiser activity</div>
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="num">$0</div>
+        <div class="lbl">Total raised</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">0</div>
+        <div class="lbl">Players fundraising</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">0</div>
+        <div class="lbl">Teams active</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top: 0;">
+  <div class="wrap">
+    <div class="section-title">Active campaigns</div>
+    <p class="section-sub">No teams are fundraising yet — check back soon!</p>
+  </div>
+</section>
+-->
+
+<section class="section" style="padding-top: 0;">
+  <div class="wrap">
+    <div class="section-title" style="color: var(--blue-deep);">Reviews</div>
+    <p class="section-sub">What coaches and teams have said about working with us.</p>
+    <div class="review-empty">
+      No reviews yet — check back soon as teams start sharing their experience.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-contact">
+    <span>ScoreMore</span>
+    <a href="mailto:maxdraper21@gmail.com">maxdraper21@gmail.com</a>
+    <a href="tel:19492881245">949-288-1245</a>
+    <span>Rancho Santa Margarita, CA</span>
+  </div>
+  ScoreMore - LoseLess
+</footer>
+
+<script>
+  var navHamburger = document.getElementById('navHamburger');
+  var navLinks = document.getElementById('navLinks');
+  if (navHamburger && navLinks) {
+    navHamburger.addEventListener('click', function () {
+      navLinks.classList.toggle('open');
+    });
+  }
+</script>
+
+</body>
+</html>

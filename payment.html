@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment — ScoreMore</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner" style="justify-content: flex-start;">
+    <a href="index.html" style="text-decoration: none;">
+      <div class="logo">Score<span>More</span><div class="tagline">ScoreMore - LoseLess</div></div>
+    </a>
+  </div>
+</nav>
+
+<section class="section" style="padding-top: 56px;">
+  <div class="form-card">
+    <a href="javascript:history.back()" class="back-link">&larr; Back</a>
+    <div class="donate-eyebrow">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+      Secure Payment
+    </div>
+    <h2 class="section-title" style="font-size: 26px; margin-bottom: 6px;">Payment Details</h2>
+    <p class="section-sub" style="margin-bottom: 8px;" id="paymentSub">Complete your donation.</p>
+
+    <div class="field-label" style="margin-top: 26px;">Card information</div>
+    <div class="field">
+      <label for="cardNumber">Card number</label>
+      <input type="text" id="cardNumber" placeholder="4242 4242 4242 4242">
+    </div>
+    <div class="name-row">
+      <div class="field" style="margin-bottom: 0;">
+        <label for="cardExpiry">Expiration</label>
+        <input type="text" id="cardExpiry" placeholder="MM / YY">
+      </div>
+      <div class="field" style="margin-bottom: 0;">
+        <label for="cardCvv">CVV</label>
+        <input type="text" id="cardCvv" placeholder="123">
+      </div>
+    </div>
+    <div class="field">
+      <label for="billingZip">Billing ZIP code</label>
+      <input type="text" id="billingZip" placeholder="92688">
+    </div>
+
+    <button class="btn btn-team-red" id="payBtn" style="margin-top: 22px;">Complete Donation</button>
+    <div class="form-note">Payments aren't connected yet — this is a working demo.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-contact">
+    <span>ScoreMore</span>
+    <a href="mailto:maxdraper21@gmail.com">maxdraper21@gmail.com</a>
+    <a href="tel:19492881245">949-288-1245</a>
+    <span>Rancho Santa Margarita, CA</span>
+  </div>
+  ScoreMore - LoseLess
+</footer>
+
+<script src="branding.js"></script>
+<script>
+  // Paste your Google Sheets Web App URL here once it's deployed (see SHEETS-SETUP.md).
+  var SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbw5yyVcUzHe_iqu5ZrejsvZhxZhG5WNion6SE-1cjXsD_k9UUqu-wk_HUO1FR4mjK5Oew/exec';
+
+  var params = new URLSearchParams(window.location.search);
+  var player = params.get('player');
+  var teamKey = params.get('team') || 'volleyball';
+  var amt = params.get('amt');
+  var sub = document.getElementById('paymentSub');
+  var payBtn = document.getElementById('payBtn');
+
+  scoremoreLoadBranding(teamKey, SHEETS_WEBHOOK_URL);
+
+  var amtDisplay = amt ? '$' + Number(amt).toLocaleString('en-US', { minimumFractionDigits: (amt % 1 !== 0) ? 2 : 0, maximumFractionDigits: 2 }) : '';
+  if (player && amt) {
+    sub.textContent = 'Donating ' + amtDisplay + ' to ' + player + '.';
+    payBtn.textContent = 'Complete Donation — ' + amtDisplay;
+  } else if (amt) {
+    sub.textContent = 'Donating ' + amtDisplay + '.';
+    payBtn.textContent = 'Complete Donation — ' + amtDisplay;
+  }
+
+  function isValidCardNumber(v) {
+    return /^\d{13,19}$/.test(v.replace(/\s+/g, ''));
+  }
+  function isValidExpiry(v) {
+    return /^(0[1-9]|1[0-2])\s*\/\s*\d{2}$/.test(v.trim());
+  }
+  function isValidCvv(v) {
+    return /^\d{3,4}$/.test(v.trim());
+  }
+  function isValidZip(v) {
+    return /^\d{5}(-\d{4})?$/.test(v.trim());
+  }
+
+  var requiredIds = ['cardNumber', 'cardExpiry', 'cardCvv', 'billingZip'];
+  requiredIds.forEach(function (id) {
+    document.getElementById(id).addEventListener('input', function () {
+      this.classList.remove('field-invalid');
+    });
+  });
+
+  payBtn.addEventListener('click', function () {
+    var checks = [
+      { el: document.getElementById('cardNumber'), valid: isValidCardNumber(document.getElementById('cardNumber').value) },
+      { el: document.getElementById('cardExpiry'), valid: isValidExpiry(document.getElementById('cardExpiry').value) },
+      { el: document.getElementById('cardCvv'), valid: isValidCvv(document.getElementById('cardCvv').value) },
+      { el: document.getElementById('billingZip'), valid: isValidZip(document.getElementById('billingZip').value) }
+    ];
+    var firstInvalid = null;
+    checks.forEach(function (c) {
+      if (!c.valid) {
+        c.el.classList.add('field-invalid');
+        if (!firstInvalid) firstInvalid = c.el;
+      } else {
+        c.el.classList.remove('field-invalid');
+      }
+    });
+    if (firstInvalid) {
+      alert('Please make sure every field is filled out correctly before continuing.');
+      firstInvalid.focus();
+      return;
+    }
+    alert('This is a demo — once a payment processor is connected, this will complete a real donation' + (amtDisplay ? ' of ' + amtDisplay : '') + '.');
+  });
+</script>
+
+</body>
+</html>

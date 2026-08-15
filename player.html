@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Player Fundraiser — ScoreMore</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner" style="justify-content: flex-start;">
+    <a href="index.html" style="text-decoration: none;">
+      <div class="logo">Score<span>More</span><div class="tagline">ScoreMore - LoseLess</div></div>
+    </a>
+  </div>
+</nav>
+
+<section class="player-hero">
+  <div class="countdown-badge" id="countdown">-- days left</div>
+  <div class="player-hero-inner">
+    <a href="#" id="backLink" class="back-link">&larr; Back</a>
+    <div class="player-hero-top">
+      <img id="playerLogo" class="side-logo" style="display: none;" alt="Team logo">
+      <div class="rank-badge">
+        <div class="rank-circle" id="rankCircle">--</div>
+        <div class="rank-caption">Team Rank</div>
+      </div>
+      <div>
+        <h1 id="playerNameHeading">Loading&hellip;</h1>
+        <div class="sub" id="playerSub"></div>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width: 0%;"></div></div>
+    <div class="progress-stats">
+      <span><b id="raisedAmt">$0</b> raised</span>
+      <span>Goal: <b id="goalAmt">$1,000</b></span>
+    </div>
+  </div>
+</section>
+
+<section class="player-body">
+  <div class="donate-card">
+    <h3 style="font-size: 15px; margin-bottom: 4px;" id="supportHeading">Support this player</h3>
+    <p class="blurb">Every gift helps our team reach the finish line this season — no amount is too small!</p>
+    <a href="#" id="donateBtn" class="btn btn-team-red" style="display: block;">DONATE NOW</a>
+  </div>
+
+  <div class="supporters-col">
+    <h2>Supporters</h2>
+    <div class="leaderboard-scroll" id="supportersList">
+      <div style="padding: 16px; font-size: 13px; color: var(--ink-soft);">Loading&hellip;</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-contact">
+    <span>ScoreMore</span>
+    <a href="mailto:maxdraper21@gmail.com">maxdraper21@gmail.com</a>
+    <a href="tel:19492881245">949-288-1245</a>
+    <span>Rancho Santa Margarita, CA</span>
+  </div>
+  ScoreMore - LoseLess
+</footer>
+
+<script src="branding.js"></script>
+<script>
+  var SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbw5yyVcUzHe_iqu5ZrejsvZhxZhG5WNion6SE-1cjXsD_k9UUqu-wk_HUO1FR4mjK5Oew/exec';
+
+  var params = new URLSearchParams(window.location.search);
+  var teamKey = params.get('team') || '';
+  var playerName = params.get('player') || '';
+
+  scoremoreLoadBranding(teamKey, SHEETS_WEBHOOK_URL);
+  document.getElementById('backLink').href = 'team.html?team=' + encodeURIComponent(teamKey);
+  document.getElementById('donateBtn').href = 'donate.html?player=' + encodeURIComponent(playerName) + '&team=' + encodeURIComponent(teamKey);
+
+  function ordinal(n) {
+    var suf = 'th';
+    if (n % 100 < 10 || n % 100 > 20) {
+      suf = { 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th';
+    }
+    return n + suf;
+  }
+
+  function formatTimestamp(ts) {
+    if (!ts) return '';
+    var d = new Date(ts);
+    if (isNaN(d)) return String(ts);
+    return d.toLocaleDateString();
+  }
+
+  if (!playerName || !teamKey) {
+    document.getElementById('playerNameHeading').textContent = 'Player not specified';
+  } else if (!SHEETS_WEBHOOK_URL) {
+    document.getElementById('playerNameHeading').textContent = 'Not connected yet';
+    document.getElementById('supportersList').innerHTML = '<div style="padding: 16px; font-size: 13px; color: var(--ink-soft);">This page needs a Google Sheet connected to show real data. See SHEETS-SETUP.md.</div>';
+  } else {
+    loadPlayerPage();
+  }
+
+  function loadPlayerPage() {
+    var team = null;
+    var players = [];
+    var donations = [];
+
+    fetch(SHEETS_WEBHOOK_URL + '?type=teams')
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        team = (data.teams || []).find(function (t) { return t.key === teamKey; });
+        if (team && team.logo) {
+          var logoImg = document.getElementById('playerLogo');
+          logoImg.src = team.logo;
+          logoImg.style.display = 'inline-block';
+        }
+        if (team && team.endDate) {
+          var end = new Date(team.endDate + 'T23:59:59');
+          var diff = Math.ceil((end - new Date()) / 86400000);
+          document.getElementById('countdown').textContent = (diff > 0 ? diff : 0) + ' days left';
+        } else {
+          document.getElementById('countdown').style.display = 'none';
+        }
+        return fetch(SHEETS_WEBHOOK_URL + '?type=players');
+      })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        players = (data.players || []).filter(function (p) { return p.team === teamKey; });
+        return fetch(SHEETS_WEBHOOK_URL + '?type=donations_public');
+      })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        var teamName = team ? team.name : '';
+        donations = (data.donations || []).filter(function (d) { return d.team === teamName; });
+
+        var thisPlayer = players.find(function (p) { return p.name === playerName; });
+        var goal = thisPlayer ? (thisPlayer.goal || 1000) : 1000;
+        var classYear = thisPlayer ? thisPlayer.classYear : '';
+
+        var ranked = players.map(function (p) {
+          var raised = donations.filter(function (d) { return d.player === p.name; })
+            .reduce(function (sum, d) { return sum + Number(d.amount || 0); }, 0);
+          return { name: p.name, raised: raised };
+        }).sort(function (a, b) { return b.raised - a.raised; });
+
+        var rank = ranked.findIndex(function (p) { return p.name === playerName; }) + 1;
+        var myRaised = ranked.find(function (p) { return p.name === playerName; });
+        myRaised = myRaised ? myRaised.raised : 0;
+
+        document.title = playerName + ' — ScoreMore';
+        document.getElementById('playerNameHeading').textContent = playerName;
+        document.getElementById('playerSub').textContent = classYear ? 'Class of ' + classYear : (team ? team.name : '');
+        document.getElementById('rankCircle').textContent = rank > 0 ? ordinal(rank) : '--';
+        document.getElementById('supportHeading').textContent = 'Support ' + playerName;
+        document.getElementById('goalAmt').textContent = '$' + Number(goal).toLocaleString();
+        document.getElementById('raisedAmt').textContent = '$' + myRaised.toLocaleString();
+        document.getElementById('progressFill').style.width = Math.min(100, Math.round((myRaised / goal) * 100)) + '%';
+
+        var mySupporters = donations.filter(function (d) { return d.player === playerName; })
+          .sort(function (a, b) { return Number(b.amount || 0) - Number(a.amount || 0); });
+
+        var supportersHtml = mySupporters.map(function (d, i) {
+          var name = d.publicName ? (((d.donorFirst || '') + ' ' + (d.donorLast || '')).trim() || 'Anonymous') : 'Anonymous';
+          return '<div class="leaderboard-row">' +
+            '<span class="lb-rank">' + (i + 1) + '</span>' +
+            '<span class="lb-name">' + name + '</span>' +
+            '<span class="lb-time">' + formatTimestamp(d.timestamp) + '</span>' +
+            '<span class="lb-amt">$' + Number(d.amount || 0).toLocaleString() + '</span>' +
+            '</div>';
+        }).join('');
+        document.getElementById('supportersList').innerHTML = supportersHtml || '<div style="padding: 16px; font-size: 13px; color: var(--ink-soft);">No supporters yet — be the first!</div>';
+      })
+      .catch(function (err) {
+        console.error(err);
+      });
+  }
+</script>
+
+</body>
+</html>

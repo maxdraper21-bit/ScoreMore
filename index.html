@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScoreMore — team fundraising, player by player</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="logo">Score<span>More</span><div class="tagline">ScoreMore - LoseLess</div></div>
+    <button class="nav-hamburger" id="navHamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="appointment.html">Schedule an appointment</a>
+      <a href="stats.html">Stats and reviews</a>
+      <a href="ourteam.html">Our team</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow" style="font-size: 30px; text-transform: none; letter-spacing: 0.3px; font-weight: 700; color: var(--gold);">For coaches &amp; booster programs</div>
+    <h1>We run your fundraiser.<br>You keep coaching.</h1>
+    <p>Asking parents for money one at a time doesn't work, and running your own fundraiser is a job you don't have time for. ScoreMore does it for you — every player gets their own page, we manage the entire campaign start to finish, and your program keeps more of what it raises.</p>
+    <div class="hero-actions">
+      <a href="appointment.html" class="btn btn-gold">Get Started</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="eyebrow" style="font-size: 20px;">Why us</div>
+    <div class="section-title" style="font-size: 40px;"><span style="color: var(--blue-deep);">You ScoreMore.</span><br><span style="color: var(--yellow-dark);">You LoseLess.</span></div>
+    <p class="section-sub" style="max-width: 640px;">Other fundraising companies take anywhere from 10% to 50% before your program sees a dollar. We take 5% — barely noticeable on a fundraiser you didn't have to lift a finger to run. And because we only make more when your program makes more, we're just as invested in your success as you are.</p>
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; max-width: 520px; margin-top: 32px;">
+      <div style="border: 2px solid var(--yellow-dark); background: var(--card); border-radius: 8px; padding: 26px; text-align: center;">
+        <div style="font-family: var(--mono); font-size: 40px; font-weight: 700; color: var(--yellow-dark);">5%</div>
+        <div style="font-size: 13px; color: var(--ink-soft); margin-top: 6px;">What ScoreMore takes</div>
+      </div>
+      <div style="border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 26px; text-align: center;">
+        <div style="font-family: var(--mono); font-size: 40px; font-weight: 700; color: var(--ink-soft);">10&ndash;50%</div>
+        <div style="font-size: 13px; color: var(--ink-soft); margin-top: 6px;">What other companies take</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top: 0;">
+  <div class="wrap">
+    <div class="section-title" style="font-size: 34px; color: var(--blue-deep);">How it works</div>
+    <p class="section-sub" style="max-width: 640px;">Here's exactly what to expect, from first contact to getting paid.</p>
+    <div class="steps" style="grid-template-columns: repeat(3, 1fr);">
+      <div class="step">
+        <div class="step-num">Step 1</div>
+        <h3>Schedule an appointment</h3>
+        <p>Fill out a quick form and we'll reach out to talk through your team's goals and find a time to visit your school.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">Step 2</div>
+        <h3>We come to you</h3>
+        <p>We visit in person and walk every player through logging in and setting up their own fundraising page — no tech headaches for your staff.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">Step 3</div>
+        <h3>We handle the reminders</h3>
+        <p>Throughout the campaign, we automatically send friendly reminder emails to the family and friends players add, so fewer donations slip through the cracks.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">Step 4</div>
+        <h3>We run it for you</h3>
+        <p>From day one to the final dollar, we manage the fundraiser ourselves and send you a weekly report so you always know where things stand — no extra work on your end.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">Step 5</div>
+        <h3>Get paid</h3>
+        <p>Once the fundraiser wraps up, we transfer everything you've raised straight to your account.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-contact">
+    <span>ScoreMore</span>
+    <a href="mailto:maxdraper21@gmail.com">maxdraper21@gmail.com</a>
+    <a href="tel:19492881245">949-288-1245</a>
+    <span>Rancho Santa Margarita, CA</span>
+  </div>
+  ScoreMore - LoseLess
+</footer>
+
+<script>
+  var navHamburger = document.getElementById('navHamburger');
+  var navLinks = document.getElementById('navLinks');
+  if (navHamburger && navLinks) {
+    navHamburger.addEventListener('click', function () {
+      navLinks.classList.toggle('open');
+    });
+  }
+</script>
+
+</body>
+</html>

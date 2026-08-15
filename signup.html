@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Player Sign-Up — ScoreMore</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner" style="justify-content: flex-start;">
+    <a href="index.html" style="text-decoration: none;">
+      <div class="logo">Score<span>More</span><div class="tagline">ScoreMore - LoseLess</div></div>
+    </a>
+  </div>
+</nav>
+
+<section class="section" style="padding-top: 48px; padding-bottom: 60px;">
+  <div class="form-card" style="max-width: 680px;">
+    <div class="donate-eyebrow" id="teamEyebrow">ScoreMore Athletics · Player Onboarding</div>
+    <h2 class="section-title" style="font-size: 28px; margin-bottom: 6px;">Create Your Player Account</h2>
+    <p class="section-sub" style="margin-bottom: 8px;">Fill this out to get added to the roster and get your own fundraising page and personal link to share.</p>
+
+    <div class="field-label">Player information</div>
+    <div class="name-row">
+      <div class="field" style="margin-bottom: 0;">
+        <label for="firstName">First name</label>
+        <input type="text" id="firstName" placeholder="Jake">
+      </div>
+      <div class="field" style="margin-bottom: 0;">
+        <label for="lastName">Last name</label>
+        <input type="text" id="lastName" placeholder="Alvarez">
+      </div>
+    </div>
+    <div class="field">
+      <label for="classYear">Class year</label>
+      <select id="classYear">
+        <option value="">Select...</option>
+        <option>2027</option>
+        <option>2028</option>
+        <option>2029</option>
+        <option>2030</option>
+      </select>
+    </div>
+
+    <div class="field-label">Contact information</div>
+    <div class="field">
+      <label for="playerEmail">Your email</label>
+      <input type="email" id="playerEmail" placeholder="jake@email.com">
+      <p style="font-size: 12px; color: var(--ink-soft); margin-top: 6px;">Please use a personal email address — not your school email.</p>
+    </div>
+    <div class="field">
+      <label for="playerPhone">Your phone number</label>
+      <input type="text" id="playerPhone" placeholder="(949) 555-0182">
+    </div>
+
+    <div class="field-label">Parent or guardian contact</div>
+    <div class="name-row">
+      <div class="field" style="margin-bottom: 0;">
+        <label for="guardianName">Parent/guardian name</label>
+        <input type="text" id="guardianName" placeholder="Maria Alvarez">
+      </div>
+      <div class="field" style="margin-bottom: 0;">
+        <label for="guardianEmail">Parent/guardian email</label>
+        <input type="email" id="guardianEmail" placeholder="maria@email.com">
+      </div>
+    </div>
+    <div class="field">
+      <label>Relationship to player</label>
+      <div class="amount-grid" id="relationGrid" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="amount-chip" data-rel="Mother">Mother</div>
+        <div class="amount-chip" data-rel="Father">Father</div>
+        <div class="amount-chip" data-rel="Guardian">Guardian</div>
+        <div class="amount-chip" data-rel="Other">Other</div>
+      </div>
+    </div>
+
+    <div class="field-label">Create your account</div>
+    <div class="name-row">
+      <div class="field" style="margin-bottom: 0;">
+        <label for="acctPassword">Password</label>
+        <input type="password" id="acctPassword" placeholder="At least 8 characters">
+      </div>
+      <div class="field" style="margin-bottom: 0;">
+        <label for="acctPasswordConfirm">Confirm password</label>
+        <input type="password" id="acctPasswordConfirm" placeholder="Re-enter password">
+      </div>
+    </div>
+
+    <div class="checkbox-row">
+      <input type="checkbox" id="agreePlayerTerms">
+      <label for="agreePlayerTerms">A parent or guardian and I have read and agree to the <button type="button" class="terms-link" id="openPlayerTerms">Player Participation Terms</button>.</label>
+    </div>
+
+    <button class="btn btn-team-red" id="signupBtn" style="margin-top: 22px;">Create My Account</button>
+    <div class="form-note">This is a working demo — no account is actually created yet. Once connected to a database, this form will register you and generate your live fundraising page.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-contact">
+    <span>ScoreMore</span>
+    <a href="mailto:maxdraper21@gmail.com">maxdraper21@gmail.com</a>
+    <a href="tel:19492881245">949-288-1245</a>
+    <span>Rancho Santa Margarita, CA</span>
+  </div>
+  ScoreMore - LoseLess
+</footer>
+
+<div class="modal-overlay" id="termsModal">
+  <div class="modal-card">
+    <button type="button" class="modal-close" id="closeTerms">&times;</button>
+    <h2>Player Participation Terms</h2>
+    <p id="termsIntro">These terms cover players creating a fundraising account through ScoreMore on behalf of your team. Because most participants are minors, a parent or guardian should review this with the player before signing up.</p>
+
+    <h3>1. Account Information</h3>
+    <p>The information submitted (player details, contact information, and parent/guardian contact) is used only to create and manage your fundraising page and to keep your parent or guardian informed of your fundraising activity.</p>
+
+    <h3>2. Your Fundraising Page</h3>
+    <ul>
+      <li>Your personal link, story, and progress will be visible to anyone you share it with.</li>
+      <li>Funds raised count toward both your personal goal and the team total.</li>
+      <li>Coaches and team staff can view your fundraising activity at any time.</li>
+    </ul>
+
+    <h3>3. Appropriate Use</h3>
+    <p>Your story and any photos should be appropriate for a public, family-friendly page. Team staff may edit or remove content that doesn't meet this standard.</p>
+
+    <h3>4. Payments</h3>
+    <p>This is currently a demonstration environment. No real account is created and no data is stored when using this form.</p>
+
+    <h3>5. Questions</h3>
+    <p>Parents or players with questions can reach out to maxdraper21@gmail.com.</p>
+  </div>
+</div>
+
+<script src="branding.js"></script>
+<script>
+  // Paste your Google Sheets Web App URL here once it's deployed (see SHEETS-SETUP.md).
+  // Lets this page work for ANY team added via admin.html, not just the 4 built in below.
+  var SHEETS_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbw5yyVcUzHe_iqu5ZrejsvZhxZhG5WNion6SE-1cjXsD_k9UUqu-wk_HUO1FR4mjK5Oew/exec';
+
+  var FALLBACK_TEAMS = {};
+
+  var params = new URLSearchParams(window.location.search);
+  var teamKey = params.get('team') || '';
+  scoremoreLoadBranding(teamKey, SHEETS_WEBHOOK_URL);
+
+  function applyTeamInfo(info) {
+    document.getElementById('teamEyebrow').textContent = info.name + ' · Player Onboarding';
+    document.getElementById('termsIntro').textContent = 'These terms cover players creating a fundraising account through ScoreMore on behalf of ' + info.name + '. Because most participants are minors, a parent or guardian should review this with the player before signing up.';
+    document.title = 'Player Sign-Up — ' + info.name + ' — ScoreMore';
+  }
+
+  applyTeamInfo(FALLBACK_TEAMS[teamKey] || { name: 'ScoreMore Athletics' });
+
+  if (SHEETS_WEBHOOK_URL) {
+    fetch(SHEETS_WEBHOOK_URL + '?type=teams')
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        var match = (data.teams || []).find(function (t) { return t.key === teamKey; });
+        if (match) applyTeamInfo(match);
+      })
+      .catch(function () { /* keep fallback */ });
+  }
+
+  function isValidName(v) { return /^[A-Za-z][A-Za-z\s'-]*$/.test(v.trim()); }
+  function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }
+  function isValidPhone(v) { return /^\d{10}$/.test(v.replace(/\D/g, '')); }
+  function isValidPassword(v) { return v.length >= 8; }
+
+  var selectedRelation = null;
+  var relationChips = document.querySelectorAll('#relationGrid .amount-chip');
+  relationChips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      relationChips.forEach(function (c) { c.classList.remove('active'); });
+      chip.classList.add('active');
+      selectedRelation = chip.dataset.rel;
+      document.getElementById('relationGrid').classList.remove('field-invalid');
+    });
+  });
+
+  var fieldIds = [
+    'firstName', 'lastName', 'classYear',
+    'playerEmail', 'playerPhone', 'guardianName', 'guardianEmail',
+    'acctPassword', 'acctPasswordConfirm'
+  ];
+  fieldIds.forEach(function (id) {
+    document.getElementById(id).addEventListener('input', function () { this.classList.remove('field-invalid'); });
+    document.getElementById(id).addEventListener('change', function () { this.classList.remove('field-invalid'); });
+  });
+
+  document.getElementById('signupBtn').addEventListener('click', function () {
+    var els = {
+      firstName: document.getElementById('firstName'),
+      lastName: document.getElementById('lastName'),
+      classYear: document.getElementById('classYear'),
+      playerEmail: document.getElementById('playerEmail'),
+      playerPhone: document.getElementById('playerPhone'),
+      guardianName: document.getElementById('guardianName'),
+      guardianEmail: document.getElementById('guardianEmail'),
+      acctPassword: document.getElementById('acctPassword'),
+      acctPasswordConfirm: document.getElementById('acctPasswordConfirm')
+    };
+
+    var checks = [
+      { el: els.firstName, valid: isValidName(els.firstName.value) },
+      { el: els.lastName, valid: isValidName(els.lastName.value) },
+      { el: els.classYear, valid: els.classYear.value !== '' },
+      { el: els.playerEmail, valid: isValidEmail(els.playerEmail.value) },
+      { el: els.playerPhone, valid: isValidPhone(els.playerPhone.value) },
+      { el: els.guardianName, valid: isValidName(els.guardianName.value) },
+      { el: els.guardianEmail, valid: isValidEmail(els.guardianEmail.value) },
+      { el: els.acctPassword, valid: isValidPassword(els.acctPassword.value) },
+      { el: els.acctPasswordConfirm, valid: els.acctPasswordConfirm.value === els.acctPassword.value && els.acctPasswordConfirm.value !== '' }
+    ];
+
+    var firstInvalid = null;
+    checks.forEach(function (c) {
+      if (!c.valid) {
+        c.el.classList.add('field-invalid');
+        if (!firstInvalid) firstInvalid = c.el;
+      } else {
+        c.el.classList.remove('field-invalid');
+      }
+    });
+    if (!selectedRelation) {
+      document.getElementById('relationGrid').classList.add('field-invalid');
+      if (!firstInvalid) firstInvalid = document.getElementById('relationGrid');
+    }
+    if (firstInvalid) {
+      alert('Please make sure every field is filled out correctly before continuing.');
+      if (firstInvalid.focus) firstInvalid.focus();
+      return;
+    }
+    if (!document.getElementById('agreePlayerTerms').checked) {
+      alert('A parent/guardian and player must agree to the Player Participation Terms before continuing.');
+      return;
+    }
+
+    var qs = new URLSearchParams();
+    qs.set('first', els.firstName.value.trim());
+    qs.set('last', els.lastName.value.trim());
+    qs.set('gname', els.guardianName.value.trim());
+    qs.set('grel', selectedRelation);
+    qs.set('team', teamKey);
+
+    var playerName = (els.firstName.value.trim() + ' ' + els.lastName.value.trim()).trim();
+    var classYear = els.classYear.value;
+
+    function proceedToFamily() {
+      window.location.href = 'family.html?' + qs.toString();
+    }
+
+    if (SHEETS_WEBHOOK_URL && teamKey && playerName) {
+      fetch(SHEETS_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ type: 'add_player', team: teamKey, name: playerName, classYear: classYear, email: els.playerEmail.value.trim() })
+      })
+        .then(proceedToFamily)
+        .catch(proceedToFamily); // don't block signup just because the Sheet call failed
+    } else {
+      proceedToFamily();
+    }
+  });
+
+  var termsModal = document.getElementById('termsModal');
+  document.getElementById('openPlayerTerms').addEventListener('click', function () { termsModal.classList.add('open'); });
+  document.getElementById('closeTerms').addEventListener('click', function () { termsModal.classList.remove('open'); });
+  termsModal.addEventListener('click', function (e) { if (e.target === termsModal) termsModal.classList.remove('open'); });
+</script>
+
+</body>
+</html>
