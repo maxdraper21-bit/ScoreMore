@@ -25,6 +25,7 @@
 
     <a href="#" id="signInBtn" class="btn btn-team-red" style="display: block; margin-bottom: 12px;">Sign In</a>
     <a href="#" id="createBtn" class="btn btn-dark-outline" style="display: block; width: 100%; box-sizing: border-box; text-align: center;">Create Account</a>
+    <div style="text-align: center; margin-top: 14px;"><a href="#" id="forgotPasswordLink" class="terms-link" style="text-decoration: underline; font-size: 13px;">Forgot your password?</a></div>
 
     <div class="form-note" id="joinNote">New here? Choose "Create Account" to get started.</div>
   </div>
@@ -52,6 +53,7 @@
 
   document.getElementById('signInBtn').href = 'signin.html?team=' + encodeURIComponent(teamKey);
   document.getElementById('createBtn').href = 'signup.html?team=' + encodeURIComponent(teamKey);
+  document.getElementById('forgotPasswordLink').href = 'forgot-password.html?team=' + encodeURIComponent(teamKey);
 
   function applyTeamName(name) {
     document.getElementById('teamEyebrow').textContent = name;

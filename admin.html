@@ -177,6 +177,13 @@
       <button class="btn btn-scoremore" id="mergePlayersBtn" style="margin-top: 16px; width: auto; padding: 12px 22px;">Merge</button>
     </div>
 
+    <div class="admin-section-title" style="margin-top: 32px; font-size: 18px;">Edit Network Relationships</div>
+    <p style="font-size: 13px; color: var(--ink-soft); margin-bottom: 16px;">These are the relationship options players see on the "Add 15 Emails" step. One per line — add, remove, or reorder as you like.</p>
+    <div class="admin-note" style="display: block;">
+      <textarea id="relationshipsText" rows="10" style="width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 4px; font-family: var(--body); font-size: 14px; resize: vertical;" placeholder="Loading current list..."></textarea>
+      <button class="btn btn-scoremore" id="saveRelationshipsBtn" style="margin-top: 16px; width: auto; padding: 12px 22px;">Save List</button>
+    </div>
+
       </div>
     </details>
 
@@ -362,6 +369,7 @@
         renderDashboard();
         populateTeamSelects();
         loadArchivedTeams(url);
+        loadRelationships(url);
       })
       .catch(function () {
         alert('Could not load data from that URL. Double check it\'s the correct Google Sheets Web App URL and that it\'s deployed with "Anyone" access.');
@@ -516,6 +524,51 @@
         alert('Something went wrong merging those players. Check your Google Sheet connection.');
         btn.disabled = false;
         btn.textContent = 'Merge';
+      });
+  });
+
+  function loadRelationships(url) {
+    fetch(url + '?type=relationships')
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        document.getElementById('relationshipsText').value = (data.relationships || []).join('\n');
+      })
+      .catch(function () {
+        document.getElementById('relationshipsText').placeholder = 'Could not load the current list.';
+      });
+  }
+
+  document.getElementById('saveRelationshipsBtn').addEventListener('click', function () {
+    var sheetsUrl = document.getElementById('sheetsUrlInput').value.trim();
+    if (!sheetsUrl) {
+      alert('Connect your Google Sheet first (the box near the top) to save this list.');
+      return;
+    }
+    var lines = document.getElementById('relationshipsText').value
+      .split('\n')
+      .map(function (l) { return l.trim(); })
+      .filter(function (l) { return l.length > 0; });
+    if (lines.length === 0) {
+      alert('Add at least one relationship option before saving.');
+      return;
+    }
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    fetch(sheetsUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ type: 'update_relationships', relationships: lines, secret: ADMIN_SHEETS_SECRET })
+    })
+      .then(function () {
+        btn.disabled = false;
+        btn.textContent = 'Saved!';
+        setTimeout(function () { btn.textContent = 'Save List'; }, 1500);
+      })
+      .catch(function () {
+        alert('Could not save — check your Google Sheet connection.');
+        btn.disabled = false;
+        btn.textContent = 'Save List';
       });
   });
 

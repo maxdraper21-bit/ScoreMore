@@ -85,6 +85,8 @@
   function isValidName(v) { return /^[A-Za-z][A-Za-z\s'-]*$/.test(v.trim()); }
   function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()); }
 
+  // Fallback list, used immediately so the page isn't blank while the live
+  // list loads, and used as-is if the Sheet isn't connected.
   var RELATIONSHIPS = [
     'Aunt', 'Uncle', 'Cousin', 'Sibling', 'Grandparent\'s Friend',
     'Family Friend', 'Neighbor', 'Godparent', 'Teammate', 'Club Teammate',
@@ -94,112 +96,132 @@
 
   var TOTAL = 15;
   var container = document.getElementById('networkRows');
-  for (var i = 1; i <= TOTAL; i++) {
-    var row = document.createElement('div');
-    row.className = 'family-row';
-    row.innerHTML =
-      '<div class="name-row">' +
-        '<div class="field" style="margin-bottom: 0;">' +
-          '<label for="netName' + i + '">Full name</label>' +
-          '<input type="text" id="netName' + i + '" placeholder="Full name">' +
+
+  function buildRows(relationships) {
+    container.innerHTML = '';
+    for (var i = 1; i <= TOTAL; i++) {
+      var row = document.createElement('div');
+      row.className = 'family-row';
+      row.innerHTML =
+        '<div class="name-row">' +
+          '<div class="field" style="margin-bottom: 0;">' +
+            '<label for="netName' + i + '">Full name</label>' +
+            '<input type="text" id="netName' + i + '" placeholder="Full name">' +
+          '</div>' +
+          '<div class="field" style="margin-bottom: 0;">' +
+            '<label for="netRel' + i + '">Relationship</label>' +
+            '<select id="netRel' + i + '">' +
+              '<option value="">Select...</option>' +
+              relationships.map(function (r) { return '<option value="' + r + '">' + r + '</option>'; }).join('') +
+            '</select>' +
+          '</div>' +
         '</div>' +
-        '<div class="field" style="margin-bottom: 0;">' +
-          '<label for="netRel' + i + '">Relationship</label>' +
-          '<select id="netRel' + i + '">' +
-            '<option value="">Select...</option>' +
-            RELATIONSHIPS.map(function (r) { return '<option value="' + r + '">' + r + '</option>'; }).join('') +
-          '</select>' +
-        '</div>' +
-      '</div>' +
-      '<div class="field" style="margin-top: 14px;">' +
-        '<label for="netEmail' + i + '">Email</label>' +
+        '<div class="field" style="margin-top: 14px;">' +
+          '<label for="netEmail' + i + '">Email</label>' +
         '<input type="email" id="netEmail' + i + '" placeholder="name@email.com">' +
       '</div>';
-    container.appendChild(row);
-  }
-
-  var nameEls = [];
-  var relEls = [];
-  var emailEls = [];
-  for (var j = 1; j <= TOTAL; j++) {
-    nameEls.push(document.getElementById('netName' + j));
-    relEls.push(document.getElementById('netRel' + j));
-    emailEls.push(document.getElementById('netEmail' + j));
-  }
-
-  function checkComplete() {
-    var allValid = true;
-    nameEls.forEach(function (el, idx) {
-      var nameOk = isValidName(el.value);
-      var relOk = relEls[idx].value !== '';
-      var emailOk = isValidEmail(emailEls[idx].value);
-      if (!nameOk || !relOk || !emailOk) allValid = false;
-    });
-    var nextBtn = document.getElementById('nextBtn');
-    if (allValid) {
-      nextBtn.disabled = false;
-      nextBtn.style.opacity = '1';
-      nextBtn.style.cursor = 'pointer';
-    } else {
-      nextBtn.disabled = true;
-      nextBtn.style.opacity = '0.5';
-      nextBtn.style.cursor = 'not-allowed';
+      container.appendChild(row);
     }
   }
 
-  nameEls.concat(emailEls).forEach(function (el) {
-    el.addEventListener('input', function () {
-      this.classList.remove('field-invalid');
-      checkComplete();
-    });
-  });
-  relEls.forEach(function (el) {
-    el.addEventListener('change', function () {
-      this.classList.remove('field-invalid');
-      checkComplete();
-    });
-  });
+  function init(relationships) {
+    buildRows(relationships);
 
-  document.getElementById('nextBtn').addEventListener('click', function () {
-    if (this.disabled) return;
-    var firstInvalid = null;
-    nameEls.forEach(function (el, idx) {
-      if (!isValidName(el.value)) { el.classList.add('field-invalid'); if (!firstInvalid) firstInvalid = el; }
-      if (relEls[idx].value === '') { relEls[idx].classList.add('field-invalid'); if (!firstInvalid) firstInvalid = relEls[idx]; }
-      if (!isValidEmail(emailEls[idx].value)) { emailEls[idx].classList.add('field-invalid'); if (!firstInvalid) firstInvalid = emailEls[idx]; }
-    });
-    if (firstInvalid) {
-      alert('Please make sure every entry is filled out correctly before continuing.');
-      firstInvalid.focus();
-      return;
+    var nameEls = [];
+    var relEls = [];
+    var emailEls = [];
+    for (var j = 1; j <= TOTAL; j++) {
+      nameEls.push(document.getElementById('netName' + j));
+      relEls.push(document.getElementById('netRel' + j));
+      emailEls.push(document.getElementById('netEmail' + j));
     }
 
-    var contacts = nameEls.map(function (el, idx) {
-      return {
-        name: el.value.trim(),
-        email: emailEls[idx].value.trim(),
-        relationship: relEls[idx].value,
-        player: playerName,
-        team: teamKey,
-        playerLink: playerLink
-      };
+    function checkComplete() {
+      var allValid = true;
+      nameEls.forEach(function (el, idx) {
+        var nameOk = isValidName(el.value);
+        var relOk = relEls[idx].value !== '';
+        var emailOk = isValidEmail(emailEls[idx].value);
+        if (!nameOk || !relOk || !emailOk) allValid = false;
+      });
+      var nextBtn = document.getElementById('nextBtn');
+      if (allValid) {
+        nextBtn.disabled = false;
+        nextBtn.style.opacity = '1';
+        nextBtn.style.cursor = 'pointer';
+      } else {
+        nextBtn.disabled = true;
+        nextBtn.style.opacity = '0.5';
+        nextBtn.style.cursor = 'not-allowed';
+      }
+    }
+
+    nameEls.concat(emailEls).forEach(function (el) {
+      el.addEventListener('input', function () {
+        this.classList.remove('field-invalid');
+        checkComplete();
+      });
+    });
+    relEls.forEach(function (el) {
+      el.addEventListener('change', function () {
+        this.classList.remove('field-invalid');
+        checkComplete();
+      });
     });
 
-    function proceed() {
-      var qs = new URLSearchParams(window.location.search);
-      window.location.href = 'step3.html?' + qs.toString();
-    }
+    document.getElementById('nextBtn').addEventListener('click', function () {
+      if (this.disabled) return;
+      var firstInvalid = null;
+      nameEls.forEach(function (el, idx) {
+        if (!isValidName(el.value)) { el.classList.add('field-invalid'); if (!firstInvalid) firstInvalid = el; }
+        if (relEls[idx].value === '') { relEls[idx].classList.add('field-invalid'); if (!firstInvalid) firstInvalid = relEls[idx]; }
+        if (!isValidEmail(emailEls[idx].value)) { emailEls[idx].classList.add('field-invalid'); if (!firstInvalid) firstInvalid = emailEls[idx]; }
+      });
+      if (firstInvalid) {
+        alert('Please make sure every entry is filled out correctly before continuing.');
+        firstInvalid.focus();
+        return;
+      }
 
-    if (SHEETS_WEBHOOK_URL) {
-      fetch(SHEETS_WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ type: 'contact_batch', contacts: contacts })
-      }).then(proceed).catch(proceed);
-    } else {
-      proceed();
-    }
-  });
+      var contacts = nameEls.map(function (el, idx) {
+        return {
+          name: el.value.trim(),
+          email: emailEls[idx].value.trim(),
+          relationship: relEls[idx].value,
+          player: playerName,
+          team: teamKey,
+          playerLink: playerLink
+        };
+      });
+
+      function proceed() {
+        var qs = new URLSearchParams(window.location.search);
+        window.location.href = 'step3.html?' + qs.toString();
+      }
+
+      if (SHEETS_WEBHOOK_URL) {
+        fetch(SHEETS_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({ type: 'contact_batch', contacts: contacts })
+        }).then(proceed).catch(proceed);
+      } else {
+        proceed();
+      }
+    });
+  }
+
+  if (SHEETS_WEBHOOK_URL) {
+    fetch(SHEETS_WEBHOOK_URL + '?type=relationships')
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        var live = data.relationships || [];
+        init(live.length ? live : RELATIONSHIPS);
+      })
+      .catch(function () { init(RELATIONSHIPS); });
+  } else {
+    init(RELATIONSHIPS);
+  }
 </script>
 
 </body>

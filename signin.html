@@ -33,6 +33,7 @@
     </div>
 
     <button class="btn btn-team-red" id="signinBtn" style="margin-top: 6px;">Sign In</button>
+    <div style="text-align: center; margin-top: 12px;"><a href="#" id="forgotPasswordLink" class="terms-link" style="text-decoration: underline; font-size: 13px;">Forgot your password?</a></div>
     <div class="form-note">This is a working demo — accounts aren't stored yet. Don't have one? <a href="#" id="createInstead" class="terms-link" style="text-decoration: underline;">Create an account instead.</a></div>
   </div>
 </section>
@@ -58,6 +59,7 @@
   var teamName = TEAM_NAMES[teamKey] || 'ScoreMore Athletics';
   document.getElementById('teamEyebrow').textContent = teamName;
   document.getElementById('createInstead').href = 'signup.html?team=' + encodeURIComponent(teamKey);
+  document.getElementById('forgotPasswordLink').href = 'forgot-password.html?team=' + encodeURIComponent(teamKey);
 
   scoremoreLoadBranding(teamKey, SHEETS_WEBHOOK_URL);
 
