@@ -257,7 +257,17 @@
       fetch(SHEETS_WEBHOOK_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ type: 'add_player', team: teamKey, name: playerName, classYear: classYear, email: els.playerEmail.value.trim() })
+        body: JSON.stringify({
+          type: 'add_player',
+          team: teamKey,
+          name: playerName,
+          classYear: classYear,
+          email: els.playerEmail.value.trim(),
+          phone: els.playerPhone.value.trim(),
+          guardianName: els.guardianName.value.trim(),
+          guardianEmail: els.guardianEmail.value.trim(),
+          guardianRelation: selectedRelation
+        })
       })
         .then(proceedToFamily)
         .catch(proceedToFamily); // don't block signup just because the Sheet call failed

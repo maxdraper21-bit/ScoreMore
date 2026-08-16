@@ -67,7 +67,7 @@
     </div>
 
     <a href="#" id="playerPageBtn" class="btn btn-team-red" style="display: block; margin-top: 22px;">Go to Your Player Page</a>
-    <div class="form-note">This button takes you to your team's fundraising page — from there you can find your own player page.</div>
+    <div class="form-note">This button takes you straight to your own fundraising page.</div>
   </div>
 </section>
 
@@ -104,7 +104,10 @@
   }
   document.getElementById('linkText').textContent = 'scoremore.com/' + (TEAM_SLUGS[teamKey] || teamKey || 'team') + '/' + slug;
 
-  document.getElementById('playerPageBtn').href = TEAM_PAGES[teamKey] || 'index.html';
+  var playerName = (first + ' ' + last).trim();
+  document.getElementById('playerPageBtn').href = playerName
+    ? 'player.html?player=' + encodeURIComponent(playerName) + '&team=' + encodeURIComponent(teamKey)
+    : (TEAM_PAGES[teamKey] || 'index.html');
 
   document.getElementById('copyBtn').addEventListener('click', function () {
     var text = document.getElementById('linkText').textContent;

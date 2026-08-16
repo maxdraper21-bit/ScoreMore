@@ -187,6 +187,12 @@
       </div>
     </details>
 
+    <div id="unmatchedPlayersSection" style="display: none; margin-top: 40px; padding: 20px; border: 2px solid #E5202B; border-radius: 8px; background: #FFF5F5;">
+      <div class="admin-section-title" style="margin-top: 0; color: #E5202B; font-size: 18px;">⚠ Unmatched Players</div>
+      <p style="font-size: 13px; color: var(--ink-soft); margin-bottom: 16px;">These players are in your Sheet but their team doesn't match any team you currently have — usually from an old test or a typo in a join link. Assign each one to the correct team below and they'll show up normally.</p>
+      <div id="unmatchedPlayersList"></div>
+    </div>
+
     <div id="teamSections"></div>
 
     <div id="archivedTeamsSection" style="display: none; margin-top: 56px; padding-top: 8px; border-top: 2px solid var(--line);">
@@ -267,15 +273,25 @@
   var liveDonations = null; // set once fetched from Google Sheets
   var livePlayers = [];     // set once fetched from Google Sheets
 
+  var unmatchedPlayers = [];
+
+  function normKey(k) { return String(k || '').trim().toLowerCase(); }
+
   function applyLivePlayers() {
+    unmatchedPlayers = [];
+    var matchedKeys = {};
     TEAMS.forEach(function (t) {
-      var teamPlayers = livePlayers.filter(function (p) { return p.team === t.key; });
+      var teamPlayers = livePlayers.filter(function (p) { return normKey(p.team) === normKey(t.key); });
       if (teamPlayers.length > 0) {
         t.players = teamPlayers.map(function (p) {
+          matchedKeys[p.key] = true;
           return { key: p.key, name: p.name, goal: p.goal || 1000, classYear: p.classYear, raised: 0, supporters: [], file: null };
         });
       }
     });
+    // Anyone in the Players sheet whose team doesn't match ANY current team
+    // key shows up here instead of silently vanishing.
+    unmatchedPlayers = livePlayers.filter(function (p) { return !matchedKeys[p.key]; });
   }
 
   function mergeLiveData() {
@@ -693,6 +709,49 @@
 
   function renderDashboard() {
     mergeLiveData();
+
+    var unmatchedSection = document.getElementById('unmatchedPlayersSection');
+    if (unmatchedPlayers && unmatchedPlayers.length > 0) {
+      unmatchedSection.style.display = 'block';
+      var teamOptions = '<option value="">Assign to team...</option>' +
+        TEAMS.map(function (t) { return '<option value="' + t.key + '">' + t.name + '</option>'; }).join('');
+      document.getElementById('unmatchedPlayersList').innerHTML = unmatchedPlayers.map(function (p) {
+        return '<div class="family-row" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">' +
+          '<div><b>' + p.name + '</b><div style="font-size: 12px; color: var(--ink-soft);">Currently listed under: "' + (p.team || '(blank)') + '"</div></div>' +
+          '<div style="display: flex; gap: 8px; align-items: center;">' +
+            '<select class="unmatched-player-team" data-player-key="' + p.key + '">' + teamOptions + '</select>' +
+            '<button class="btn btn-scoremore unmatched-player-assign" data-player-key="' + p.key + '" style="width: auto; padding: 8px 16px; font-size: 13px;">Assign</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      document.querySelectorAll('.unmatched-player-assign').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.dataset.playerKey;
+          var select = document.querySelector('.unmatched-player-team[data-player-key="' + key + '"]');
+          var newTeam = select.value;
+          if (!newTeam) { alert('Pick a team first.'); return; }
+          var sheetsUrl = document.getElementById('sheetsUrlInput').value.trim();
+          if (!sheetsUrl) { alert('Connect your Google Sheet first.'); return; }
+          btn.disabled = true;
+          btn.textContent = 'Assigning…';
+          fetch(sheetsUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify({ type: 'update_player', key: key, team: newTeam, secret: ADMIN_SHEETS_SECRET })
+          })
+            .then(function () { loadLiveData(sheetsUrl); })
+            .catch(function () {
+              alert('Could not reassign — check your Google Sheet connection.');
+              btn.disabled = false;
+              btn.textContent = 'Assign';
+            });
+        });
+      });
+    } else {
+      unmatchedSection.style.display = 'none';
+    }
+
     var grandRaised = 0, grandGoal = 0, grandDonations = 0, grandPlayers = 0;
 
     TEAMS.forEach(function (t) {
